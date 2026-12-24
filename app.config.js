@@ -16,6 +16,7 @@ module.exports = {
     version: '0.1.0',
     orientation: 'portrait',
     userInterfaceStyle: 'dark',
+    newArchEnabled: false,
     android: {
       package: 'com.kenny.jarvisai',
       versionCode: 1,
