@@ -1,0 +1,54 @@
+/**
+ * Expo config for Jarvis AI (Android).
+ *
+ * NOTE: This app uses native permissions (calls, SMS, contacts, calendar),
+ * so it runs as an EAS *development build* — NOT Expo Go.
+ *   npx expo prebuild --platform android
+ *   npx expo run:android            (device/emulator over USB)
+ * or build an installable APK:
+ *   eas build --profile preview --platform android
+ */
+module.exports = {
+  expo: {
+    name: 'Jarvis AI',
+    slug: 'jarvis-ai',
+    scheme: 'jarvis',
+    version: '0.1.0',
+    orientation: 'portrait',
+    userInterfaceStyle: 'dark',
+    android: {
+      package: 'com.kenny.jarvisai',
+      versionCode: 1,
+      permissions: [
+        'android.permission.CALL_PHONE',
+        'android.permission.READ_CONTACTS',
+        'android.permission.READ_CALENDAR',
+        'android.permission.WRITE_CALENDAR',
+        'android.permission.RECORD_AUDIO',
+        'android.permission.READ_PHONE_STATE',
+        'android.permission.FOREGROUND_SERVICE',
+        'android.permission.FOREGROUND_SERVICE_MICROPHONE'
+        // SEND_SMS is intentionally NOT requested: we use the SMS composer
+        // (expo-sms) so the user taps send. Add SEND_SMS only if you ship a
+        // native silent-send module and get Play Store approval.
+      ]
+    },
+    plugins: [
+      'expo-secure-store',
+      [
+        'expo-contacts',
+        { contactsPermission: 'Jarvis uses contacts so you can say "call Mum".' }
+      ],
+      [
+        'expo-calendar',
+        { calendarPermission: 'Jarvis books appointments on your calendar.' }
+      ]
+    ],
+    extra: {
+      // Set your NOVA/AI broker endpoint here (recommended for production so the
+      // AI key never ships inside the app). Leave empty to use a dev key stored
+      // on-device via Settings.
+      brokerUrl: process.env.JARVIS_BROKER_URL || ''
+    }
+  }
+};
