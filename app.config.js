@@ -12,6 +12,7 @@ module.exports = {
   expo: {
     name: 'Jarvis AI',
     slug: 'jarvis-ai',
+    owner: 'kenny508',
     scheme: 'jarvis',
     version: '0.1.0',
     orientation: 'portrait',
@@ -49,7 +50,10 @@ module.exports = {
       // Set your NOVA/AI broker endpoint here (recommended for production so the
       // AI key never ships inside the app). Leave empty to use a dev key stored
       // on-device via Settings.
-      brokerUrl: process.env.JARVIS_BROKER_URL || ''
+      brokerUrl: process.env.JARVIS_BROKER_URL || 'https://nova-ai-bot-b4bi.onrender.com/jarvis',
+      eas: {
+        projectId: '04cbeab6-2e58-4abb-b301-e0e454af68a9'
+      }
     }
   }
 };
