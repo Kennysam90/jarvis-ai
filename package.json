@@ -7,7 +7,8 @@
     "android": "expo run:android",
     "prebuild": "expo prebuild --platform android",
     "build:dev": "eas build --profile development --platform android",
-    "build:apk": "eas build --profile preview --platform android"
+    "build:apk": "eas build --profile preview --platform android",
+    "ios": "expo run:ios"
   },
   "dependencies": {
     "expo": "~52.0.0",
