@@ -47,6 +47,13 @@ module.exports = {
       ],
       'expo-secure-store',
       [
+        'expo-speech-recognition',
+        {
+          microphonePermission: 'Jarvis listens so you can speak your commands.',
+          speechRecognitionPermission: 'Jarvis converts your speech to text to understand you.'
+        }
+      ],
+      [
         'expo-contacts',
         { contactsPermission: 'Jarvis uses contacts so you can say "call Mum".' }
       ],
