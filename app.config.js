@@ -37,6 +37,14 @@ module.exports = {
     },
     plugins: [
       'expo-asset',
+      [
+        'expo-build-properties',
+        {
+          android: {
+            kotlinVersion: '1.9.25'
+          }
+        }
+      ],
       'expo-secure-store',
       [
         'expo-contacts',
