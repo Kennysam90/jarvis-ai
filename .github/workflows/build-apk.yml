@@ -27,19 +27,31 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Expo prebuild
-        run: npx expo prebuild --platform android --no-install
-
-      - name: Build debug APK
+      - name: Build (install + prebuild + gradle), capture log
         run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          set -o pipefail
+          {
+            echo "=== npm install ==="
+            npm install --no-audit --no-fund
+            echo "=== expo prebuild ==="
+            npx expo prebuild --platform android --no-install
+            echo "org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m" >> android/gradle.properties
+            echo "=== gradle assembleDebug ==="
+            cd android
+            chmod +x gradlew
+            ./gradlew assembleDebug --no-daemon --stacktrace
+          } 2>&1 | tee build.log
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: warn
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: jarvis-ai-apk
