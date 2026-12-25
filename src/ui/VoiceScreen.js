@@ -39,13 +39,13 @@ export default function VoiceScreen({ assistant, onClose }) {
         {A.partial ? (
           <Text style={styles.partial}>{A.partial}</Text>
         ) : (
-          <Text style={styles.hint}>Say something like “call Mum” or “what’s the weather like?”</Text>
+          <Text style={styles.hint}>Say something like “call Mum” or “what’s the time?”</Text>
         )}
       </View>
 
       <View style={styles.controls}>
-        <TouchableOpacity onPress={close} style={styles.sideBtn}>
-          <Icon name="keyboard-outline" size={22} color={C.textDim} />
+        <TouchableOpacity onPress={retap} style={styles.sideBtn}>
+          <Icon name={A.listening ? 'stop' : 'mic'} size={22} color={C.textDim} />
         </TouchableOpacity>
         <TouchableOpacity activeOpacity={0.9} onPress={retap} style={styles.micBtn}>
           <LinearGradient colors={A.listening ? G.danger : G.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.micInner}>
@@ -56,6 +56,12 @@ export default function VoiceScreen({ assistant, onClose }) {
           <Icon name="close" size={24} color={C.textDim} />
         </TouchableOpacity>
       </View>
+
+      {/* Always-available way out for people who’d rather type */}
+      <TouchableOpacity onPress={close} activeOpacity={0.85} style={styles.typeBtn}>
+        <Icon name="keyboard-outline" size={18} color={C.violetLite} />
+        <Text style={styles.typeText}>Type instead</Text>
+      </TouchableOpacity>
     </SafeAreaView>
   );
 }
@@ -69,7 +75,9 @@ const styles = StyleSheet.create({
   status: { color: C.violetLite, fontSize: 18, fontWeight: '700', marginTop: 44 },
   partial: { color: C.text, fontSize: 20, textAlign: 'center', marginTop: 18, lineHeight: 28, fontWeight: '500' },
   hint: { color: C.textFaint, fontSize: 14, textAlign: 'center', marginTop: 16, lineHeight: 20 },
-  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 28, paddingBottom: 30 },
+  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 28, paddingBottom: 16 },
+  typeBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, alignSelf: 'center', paddingVertical: 12, paddingHorizontal: 22, marginBottom: 22, borderRadius: 24, backgroundColor: C.card, borderWidth: StyleSheet.hairlineWidth, borderColor: C.cardBorder },
+  typeText: { color: C.violetLite, fontSize: 15, fontWeight: '700' },
   sideBtn: { width: 56, height: 56, borderRadius: 28, backgroundColor: C.card, borderWidth: StyleSheet.hairlineWidth, borderColor: C.cardBorder, alignItems: 'center', justifyContent: 'center' },
   micBtn: { width: 86, height: 86, borderRadius: 43, overflow: 'hidden' },
   micInner: { flex: 1, alignItems: 'center', justifyContent: 'center' }
