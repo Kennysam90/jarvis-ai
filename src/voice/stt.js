@@ -38,7 +38,18 @@ export function useSpeech(onFinal) {
       if (!perm.granted) return;
       setPartial('');
       activeRef.current = true;
-      ExpoSpeechRecognitionModule.start({ lang: 'en-US', interimResults: true, continuous: false });
+      ExpoSpeechRecognitionModule.start({
+        lang: 'en-US',
+        interimResults: true,
+        continuous: false,
+        // Give the user real time to start talking and to pause mid-sentence,
+        // so it doesn't cut off before they speak.
+        androidIntentOptions: {
+          EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS: 3000,
+          EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS: 2500,
+          EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS: 2000
+        }
+      });
     } catch {
       activeRef.current = false;
       setListening(false);

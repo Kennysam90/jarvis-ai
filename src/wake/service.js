@@ -135,8 +135,8 @@ export async function startWake(wakeWord, onWake) {
     if (!perm || !perm.granted) return false;
     running = true;
     subs.push(SR.addListener('result', onResult));
-    subs.push(SR.addListener('end', () => { if (running) setTimeout(restart, 350); }));
-    subs.push(SR.addListener('error', () => { if (running) setTimeout(restart, 600); }));
+    subs.push(SR.addListener('end', () => { if (running) setTimeout(restart, 900); }));
+    subs.push(SR.addListener('error', () => { if (running) setTimeout(restart, 1400); }));
     SR.start(SR_OPTS);
     await startForeground();
     return true;

@@ -7,19 +7,17 @@ import { C, G } from './theme';
 
 export default function VoiceScreen({ assistant, onClose }) {
   const A = assistant;
-  const wasListening = useRef(false);
+  const baseTick = useRef(A.voiceTick);
 
-  useEffect(() => { A.startListening(); }, []);
+  useEffect(() => { baseTick.current = A.voiceTick; A.startListening(); }, []);
 
-  // When listening ends (final captured), go to chat to see the reply.
+  // Only leave once we've actually captured something you said (voiceTick bumps).
   useEffect(() => {
-    if (A.listening) wasListening.current = true;
-    else if (wasListening.current) {
-      wasListening.current = false;
-      const id = setTimeout(() => onClose && onClose(), 500);
+    if (A.voiceTick > baseTick.current) {
+      const id = setTimeout(() => onClose && onClose(), 700);
       return () => clearTimeout(id);
     }
-  }, [A.listening]);
+  }, [A.voiceTick]);
 
   const close = () => { A.stopListening(); onClose && onClose(); };
   const retap = () => { if (A.listening) A.stopListening(); else A.startListening(); };

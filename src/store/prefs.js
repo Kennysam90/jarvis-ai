@@ -11,7 +11,7 @@ const DEFAULTS = {
   setupDone: false,
   assistantName: 'Jarvis',
   wakeWord: 'jarvis',
-  wakeEnabled: true
+  wakeEnabled: false
 };
 
 export async function getPrefs() {

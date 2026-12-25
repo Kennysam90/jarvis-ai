@@ -32,7 +32,7 @@ export default function OnboardingScreen({ onDone }) {
       await setSecret('userName', userName.trim());
       await setSecret('geminiKey', geminiKey.trim());
       await setSecret('bankTemplate', bankTemplate.trim());
-      await setPrefs({ setupDone: true, assistantName: name, wakeWord: (wakeWord.trim() || name), wakeEnabled: true });
+      await setPrefs({ setupDone: true, assistantName: name, wakeWord: (wakeWord.trim() || name), wakeEnabled: false });
       onDone();
     } finally {
       setSaving(false);

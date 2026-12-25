@@ -21,6 +21,7 @@ export function useAssistant() {
   const [assistantName, setAssistantName] = useState('Jarvis');
   const [userName, setUserName] = useState('');
   const [ready, setReady] = useState(false);
+  const [voiceTick, setVoiceTick] = useState(0);
 
   const pending = useRef(null);
   const cfg = useRef({ wakeWord: 'jarvis', wakeEnabled: false, assistantName: 'Jarvis' });
@@ -113,7 +114,7 @@ export function useAssistant() {
 
   const onCancel = useCallback(() => { setConfirm(null); pending.current = null; push('assistant', 'Okay, cancelled.'); }, []);
 
-  const { listening, partial, start, stop } = useSpeech((finalText) => { handleSend(finalText); });
+  const { listening, partial, start, stop } = useSpeech((finalText) => { setVoiceTick((t) => t + 1); handleSend(finalText); });
 
   const startListening = useCallback(async () => {
     await stopWake(); setWakeOn(false);
@@ -138,7 +139,7 @@ export function useAssistant() {
     assistantName, userName, wakeOn,
     send: handleSend,
     onConfirm, onCancel,
-    listening, partial, startListening, stopListening,
+    listening, partial, voiceTick, startListening, stopListening,
     toggleWake, reloadCfg,
     clearChat: () => { stopSpeaking(); setMessages([]); }
   };
