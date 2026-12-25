@@ -40,16 +40,6 @@ module.exports = {
       './plugins/withNotifeeMicFgs',
       'expo-asset',
       [
-        'expo-font',
-        {
-          fonts: [
-            './node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Ionicons.ttf',
-            './node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Feather.ttf',
-            './node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/MaterialCommunityIcons.ttf'
-          ]
-        }
-      ],
-      [
         'expo-build-properties',
         {
           android: {

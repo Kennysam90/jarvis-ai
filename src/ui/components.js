@@ -1,13 +1,60 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, Animated, Easing, StyleSheet, TouchableOpacity, Pressable } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons, Feather, MaterialCommunityIcons } from '@expo/vector-icons';
+import * as FeatherIcons from 'react-native-feather';
 import { C, G, R } from './theme';
 
-/** Unified icon helper. set: 'ion' | 'feather' | 'mci'. */
-export function Icon({ set = 'ion', name, size = 22, color = C.text, style }) {
-  const Comp = set === 'feather' ? Feather : set === 'mci' ? MaterialCommunityIcons : Ionicons;
-  return <Comp name={name} size={size} color={color} style={style} />;
+/**
+ * SVG icons (react-native-feather) — rendered as vector shapes, NOT fonts, so
+ * they always show in any build. Names map our Ionicons-style keys to Feather.
+ */
+const ICONS = {
+  home: 'Home',
+  'chatbubble-ellipses': 'MessageCircle',
+  sparkles: 'Zap',
+  'sparkles-outline': 'Zap',
+  person: 'User',
+  mic: 'Mic',
+  radio: 'Radio',
+  'radio-outline': 'Radio',
+  'create-outline': 'Edit3',
+  pencil: 'Edit2',
+  'chevron-forward': 'ChevronRight',
+  'chevron-back': 'ChevronLeft',
+  'chevron-down': 'ChevronDown',
+  close: 'X',
+  stop: 'Square',
+  'arrow-up': 'ArrowUp',
+  add: 'Plus',
+  'trash-outline': 'Trash2',
+  search: 'Search',
+  call: 'Phone',
+  cash: 'DollarSign',
+  calendar: 'Calendar',
+  'calendar-outline': 'Calendar',
+  apps: 'Grid',
+  alarm: 'Clock',
+  navigate: 'Navigation',
+  'logo-youtube': 'Youtube',
+  'logo-whatsapp': 'MessageCircle',
+  'language-outline': 'Globe',
+  'bulb-outline': 'Zap',
+  'help-circle-outline': 'HelpCircle',
+  'document-text-outline': 'FileText',
+  'information-circle': 'Info',
+  'shield-checkmark': 'Shield',
+  options: 'Sliders',
+  'lock-closed': 'Lock',
+  'arrow-forward-circle': 'ArrowRightCircle',
+  checkmark: 'Check',
+  'checkmark-circle': 'CheckCircle',
+  'keyboard-outline': 'Type'
+};
+
+/** Unified icon helper (SVG-based). `set` is ignored, kept for compatibility. */
+export function Icon({ name, size = 22, color = C.text, style }) {
+  const Cmp = FeatherIcons[ICONS[name] || 'Circle'] || FeatherIcons.Circle;
+  return <Cmp width={size} height={size} color={color} strokeWidth={2} style={style} />;
 }
 
 /**

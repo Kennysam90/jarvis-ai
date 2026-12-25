@@ -49,9 +49,9 @@ export function useAssistant() {
     startTalk();
   }, [startTalk]);
 
-  const resumeWake = useCallback(() => {
-    if (cfg.current.wakeEnabled) setTimeout(beginWake, 600);
-  }, [beginWake]);
+  // Always-on wake word is disabled for now (the free continuous recognizer
+  // flickers on/off and beeps). Voice is tap-to-talk instead.
+  const resumeWake = useCallback(() => {}, []);
 
   const reloadCfg = useCallback(async () => {
     const p = await getPrefs();
@@ -66,15 +66,8 @@ export function useAssistant() {
     (async () => {
       await reloadCfg();
       setReady(true);
-      beginWake();
     })();
-    const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'active') {
-        if (consumePendingWake()) startTalk();
-        else resumeWake();
-      }
-    });
-    return () => { stopWake(); sub.remove(); };
+    return () => { stopWake(); };
   }, []);
 
   const handleSend = useCallback(async (text) => {
@@ -131,14 +124,11 @@ export function useAssistant() {
   const stopListening = useCallback(() => { stop(); resumeWake(); }, [stop, resumeWake]);
 
   async function toggleWake() {
-    const next = !cfg.current.wakeEnabled;
-    if (next && !wakeAvailable()) {
-      Alert.alert('Voice not available', 'Your phone\u2019s speech recognition isn\u2019t available. Make sure Google app / voice services are installed and enabled.');
-      return;
-    }
-    cfg.current.wakeEnabled = next;
-    await setPrefs({ wakeEnabled: next });
-    if (next) beginWake(); else { await stopWake(); setWakeOn(false); }
+    Alert.alert(
+      'Hands-free wake word',
+      'Always-listening is turned off for now to keep things smooth and save battery. Tap the mic button any time to talk to ' + (cfg.current.assistantName || 'your assistant') + '.',
+      [{ text: 'Got it' }]
+    );
   }
 
   return {
