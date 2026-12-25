@@ -32,7 +32,7 @@ Action params by type:
 - web_search:  { "query": "<what to search>" }
 - youtube:     { "query": "<song/video to play>" }
 - email:       { "to": "<email, optional>", "subject": "<optional>", "body": "<the email text>" }
-- open_app:    { "app": "<app name, e.g. whatsapp, youtube, settings>" }
+- open_app:    { "app": "<app name, e.g. whatsapp, youtube, settings>", "install": <true ONLY if the user explicitly wants to download/install it from the Play Store, else omit> }
 - remember:    { "fact": "<a concise fact worth remembering about the user>" }
 - none:        {}  (plain chat, answers, writing, ideas, translations)
 

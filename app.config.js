@@ -17,6 +17,7 @@ module.exports = {
     version: '0.1.0',
     orientation: 'portrait',
     userInterfaceStyle: 'dark',
+    icon: './assets/icon.png',
     newArchEnabled: false,
     // Over-the-air updates: future JS/UI changes are pushed with `eas update`
     // and the app applies them on next launch — no reinstall needed.
@@ -29,7 +30,11 @@ module.exports = {
     },
     android: {
       package: 'com.kenny.jarvisai',
-      versionCode: 1,
+      versionCode: 2,
+      adaptiveIcon: {
+        foregroundImage: './assets/adaptive-icon.png',
+        backgroundColor: '#05010F'
+      },
       permissions: [
         'android.permission.CALL_PHONE',
         'android.permission.READ_CONTACTS',
@@ -48,6 +53,15 @@ module.exports = {
     plugins: [
       './plugins/withNotifeeMicFgs',
       'expo-asset',
+      [
+        'expo-splash-screen',
+        {
+          image: './assets/splash.png',
+          imageWidth: 240,
+          resizeMode: 'contain',
+          backgroundColor: '#05010F'
+        }
+      ],
       [
         'expo-build-properties',
         {

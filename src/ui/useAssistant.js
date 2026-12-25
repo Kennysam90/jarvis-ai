@@ -4,7 +4,7 @@ import { askJarvis } from '../ai/brain';
 import { previewAction, runAction } from '../actions/registry';
 import { getSecret } from '../config';
 import { getPrefs, setPrefs } from '../store/prefs';
-import { speak, stopSpeaking } from '../voice/tts';
+import { speak, stopSpeaking, warmUpTts } from '../voice/tts';
 import { useSpeech } from '../voice/stt';
 import { startWake, stopWake, wakeAvailable, consumePendingWake, setAssistantLabel } from '../wake/service';
 
@@ -65,6 +65,7 @@ export function useAssistant() {
   useEffect(() => {
     (async () => {
       await reloadCfg();
+      warmUpTts();
       setReady(true);
     })();
     return () => { stopWake(); };

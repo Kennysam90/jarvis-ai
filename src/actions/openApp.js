@@ -2,58 +2,66 @@ import { Linking, Platform } from 'react-native';
 import * as IntentLauncher from 'expo-intent-launcher';
 
 /**
- * Open an installed app on the phone.
- * Strategy (Android):
- *   1) try the app's deep-link scheme (e.g. fb://)
- *   2) try launching its package directly via an Android intent
- *   3) if not installed, open its Play Store page (never a web search)
+ * Open an installed app on the phone. We try the app's deep-link scheme, then
+ * each known package variant. If the app isn't installed we DO NOT open the Play
+ * Store — we tell the user. The Store opens only when they ask to download/install
+ * (install: true), which the AI sets from phrases like "download … from Play Store".
  */
 const APPS = {
-  facebook:   { scheme: 'fb://',             pkg: 'com.facebook.katana' },
-  messenger:  { scheme: 'fb-messenger://',   pkg: 'com.facebook.orca' },
-  whatsapp:   { scheme: 'whatsapp://',       pkg: 'com.whatsapp' },
-  instagram:  { scheme: 'instagram://',      pkg: 'com.instagram.android' },
-  twitter:    { scheme: 'twitter://',        pkg: 'com.twitter.android' },
-  x:          { scheme: 'twitter://',        pkg: 'com.twitter.android' },
-  youtube:    { scheme: 'vnd.youtube://',    pkg: 'com.google.android.youtube' },
-  tiktok:     { scheme: 'snssdk1233://',     pkg: 'com.zhiliaoapp.musically' },
-  telegram:   { scheme: 'tg://',             pkg: 'org.telegram.messenger' },
-  gmail:      { scheme: 'googlegmail://',    pkg: 'com.google.android.gm' },
-  maps:       { scheme: 'geo:0,0?q=',        pkg: 'com.google.android.apps.maps' },
-  chrome:     { scheme: 'googlechrome://',   pkg: 'com.android.chrome' },
-  spotify:    { scheme: 'spotify://',        pkg: 'com.spotify.music' },
-  settings:   { scheme: null,                pkg: null, intent: 'android.settings.SETTINGS' },
-  camera:     { scheme: null,                pkg: null, intent: 'android.media.action.IMAGE_CAPTURE' }
+  facebook:   { scheme: 'fb://',           pkgs: ['com.facebook.katana', 'com.facebook.lite'] },
+  messenger:  { scheme: 'fb-messenger://', pkgs: ['com.facebook.orca', 'com.facebook.mlite'] },
+  whatsapp:   { scheme: 'whatsapp://',     pkgs: ['com.whatsapp', 'com.whatsapp.w4b'] },
+  instagram:  { scheme: 'instagram://',    pkgs: ['com.instagram.android', 'com.instagram.lite'] },
+  threads:    { scheme: null,              pkgs: ['com.instagram.barcelona'] },
+  twitter:    { scheme: 'twitter://',      pkgs: ['com.twitter.android'] },
+  x:          { scheme: 'twitter://',      pkgs: ['com.twitter.android'] },
+  youtube:    { scheme: 'vnd.youtube://',  pkgs: ['com.google.android.youtube', 'app.revanced.android.youtube'] },
+  tiktok:     { scheme: 'snssdk1233://',   pkgs: ['com.zhiliaoapp.musically', 'com.zhiliaoapp.musically.go', 'com.ss.android.ugc.trill'] },
+  telegram:   { scheme: 'tg://',           pkgs: ['org.telegram.messenger'] },
+  gmail:      { scheme: 'googlegmail://',  pkgs: ['com.google.android.gm'] },
+  maps:       { scheme: 'geo:0,0?q=',      pkgs: ['com.google.android.apps.maps'] },
+  chrome:     { scheme: 'googlechrome://', pkgs: ['com.android.chrome'] },
+  spotify:    { scheme: 'spotify://',      pkgs: ['com.spotify.music'] },
+  badoo:      { scheme: null,              pkgs: ['com.badoo.mobile'] },
+  snapchat:   { scheme: 'snapchat://',     pkgs: ['com.snapchat.android'] },
+  opera:      { scheme: null,              pkgs: ['com.opera.browser', 'com.opera.mini.native'] },
+  settings:   { intent: 'android.settings.SETTINGS' },
+  camera:     { intent: 'android.media.action.STILL_IMAGE_CAMERA' }
 };
 
 function normalize(name) {
   const n = String(name || '').toLowerCase().trim();
   if (APPS[n]) return n;
-  // loose contains match ("my facebook" -> facebook)
   return Object.keys(APPS).find((k) => n.includes(k)) || null;
 }
 
 export async function preview(params) {
   const key = normalize(params.app);
+  const install = !!params.install;
   return {
     ok: true,
-    title: 'Open app',
-    detail: key ? key[0].toUpperCase() + key.slice(1) : String(params.app || ''),
-    payload: { key, raw: String(params.app || '') }
+    title: install ? 'Get app from Play Store' : 'Open app',
+    detail: (key ? key[0].toUpperCase() + key.slice(1) : String(params.app || '')),
+    payload: { key, raw: String(params.app || ''), install }
   };
 }
 
 async function tryOpen(url) {
-  try {
-    await Linking.openURL(url);
-    return true;
-  } catch {
-    return false;
+  try { await Linking.openURL(url); return true; } catch { return false; }
+}
+
+async function openStore(raw, pkgs) {
+  const pkg = pkgs && pkgs[0];
+  if (pkg) {
+    if (await tryOpen(`market://details?id=${pkg}`)) return true;
+    return tryOpen(`https://play.google.com/store/apps/details?id=${pkg}`);
   }
+  if (await tryOpen(`market://search?q=${encodeURIComponent(raw)}`)) return true;
+  return tryOpen(`https://play.google.com/store/search?q=${encodeURIComponent(raw)}`);
 }
 
 export async function run(payload) {
-  const { key, raw } = payload;
+  const { key, raw, install } = payload;
   const app = key ? APPS[key] : null;
 
   if (Platform.OS !== 'android') {
@@ -61,30 +69,30 @@ export async function run(payload) {
     return { ok: false, error: 'Opening apps is supported on Android.' };
   }
 
-  // Settings / system intents
+  // Explicit "download/install from Play Store"
+  if (install) {
+    await openStore(raw, app && app.pkgs);
+    return { ok: true };
+  }
+
+  // System intents (settings, camera)
   if (app && app.intent) {
-    try {
-      await IntentLauncher.startActivityAsync(app.intent);
-      return { ok: true };
-    } catch {
-      return { ok: false, error: 'Could not open ' + raw };
-    }
+    try { await IntentLauncher.startActivityAsync(app.intent); return { ok: true }; }
+    catch { return { ok: false, error: 'I couldn\u2019t open ' + raw + '.' }; }
   }
 
   if (app) {
     // 1) deep-link scheme
     if (app.scheme && (await tryOpen(app.scheme))) return { ok: true };
-    // 2) launch the installed package directly
-    if (app.pkg && (await tryOpen(`intent://#Intent;package=${app.pkg};end`))) return { ok: true };
-    // 3) not installed -> Play Store page
-    if (app.pkg) {
-      if (await tryOpen(`market://details?id=${app.pkg}`)) return { ok: true, note: 'not_installed' };
-      await tryOpen(`https://play.google.com/store/apps/details?id=${app.pkg}`);
-      return { ok: true, note: 'not_installed' };
+    // 2) launch each known package variant
+    for (const pkg of app.pkgs || []) {
+      if (await tryOpen(`intent://#Intent;package=${pkg};end`)) return { ok: true };
     }
+    // Not installed — tell the user, do NOT open the Store.
+    const nice = key[0].toUpperCase() + key.slice(1);
+    return { ok: false, error: `${nice} doesn\u2019t seem to be installed on your phone. Say \u201cdownload ${nice} from Play Store\u201d if you\u2019d like to install it.` };
   }
 
-  // Unknown app name -> search it on the Play Store (not the web)
-  await tryOpen(`market://search?q=${encodeURIComponent(raw)}`);
-  return { ok: true, note: 'unknown' };
+  // Unknown app name
+  return { ok: false, error: `I don\u2019t know how to open \u201c${raw}\u201d yet. Say \u201cdownload ${raw} from Play Store\u201d to get it.` };
 }
