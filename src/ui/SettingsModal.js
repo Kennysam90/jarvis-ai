@@ -1,18 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Modal, ScrollView, StyleSheet, Linking, Platform } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Modal, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { getSecret, setSecret, BROKER_URL } from '../config';
 import { getPrefs, setPrefs } from '../store/prefs';
 import { C, G, R } from './theme';
 
-const WAKE_WORDS = ['jarvis', 'computer', 'bumblebee', 'picovoice', 'terminator'];
-
 export default function SettingsModal({ visible, onClose }) {
   const [userName, setUserName] = useState('');
   const [assistantName, setAssistantName] = useState('');
-  const [picoKey, setPicoKey] = useState('');
-  const [wakeWord, setWakeWord] = useState('jarvis');
+  const [wakeWord, setWakeWord] = useState('');
   const [geminiKey, setGeminiKey] = useState('');
   const [bankTemplate, setBankTemplate] = useState('');
 
@@ -22,19 +19,18 @@ export default function SettingsModal({ visible, onClose }) {
       const p = await getPrefs();
       setUserName((await getSecret('userName')) || '');
       setAssistantName(p.assistantName || 'Jarvis');
-      setPicoKey((await getSecret('picovoiceKey')) || '');
-      setWakeWord(p.wakeWord || 'jarvis');
+      setWakeWord(p.wakeWord || p.assistantName || 'Jarvis');
       setGeminiKey((await getSecret('geminiKey')) || '');
       setBankTemplate((await getSecret('bankTemplate')) || '');
     })();
   }, [visible]);
 
   async function save() {
+    const name = assistantName.trim() || 'Jarvis';
     await setSecret('userName', userName.trim());
-    await setSecret('picovoiceKey', picoKey.trim());
     await setSecret('geminiKey', geminiKey.trim());
     await setSecret('bankTemplate', bankTemplate.trim());
-    await setPrefs({ assistantName: assistantName.trim() || 'Jarvis', wakeWord });
+    await setPrefs({ assistantName: name, wakeWord: (wakeWord.trim() || name) });
     onClose();
   }
 
@@ -49,7 +45,6 @@ export default function SettingsModal({ visible, onClose }) {
               <TouchableOpacity onPress={onClose} style={styles.closeBtn}><Text style={styles.closeX}>{'\u2715'}</Text></TouchableOpacity>
             </View>
 
-            {/* Identity */}
             <Text style={styles.section}>Identity</Text>
             <View style={styles.card}>
               <Text style={styles.label}>Your name</Text>
@@ -58,39 +53,28 @@ export default function SettingsModal({ visible, onClose }) {
               <TextInput style={styles.input} value={assistantName} onChangeText={setAssistantName} placeholder="e.g. Jarvis" placeholderTextColor={C.textFaint} />
             </View>
 
-            {/* Wake word */}
             <Text style={styles.section}>Hands-free wake word</Text>
             <View style={styles.card}>
-              <Text style={styles.labelLead}>Say the wake word and {assistantName || 'Jarvis'} answers {'\u2014'} no tapping.</Text>
-              <Text style={[styles.label, { marginTop: 14 }]}>Wake word</Text>
-              <View style={styles.chips}>
-                {WAKE_WORDS.map((w) => (
-                  <TouchableOpacity key={w} onPress={() => setWakeWord(w)} style={[styles.chip, wakeWord === w && styles.chipOn]}>
-                    <Text style={[styles.chipText, wakeWord === w && styles.chipTextOn]}>{w}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-              <Text style={[styles.label, { marginTop: 16 }]}>Picovoice AccessKey (free)</Text>
-              <TextInput style={styles.input} value={picoKey} onChangeText={setPicoKey} autoCapitalize="none" secureTextEntry placeholder="Paste your free key here" placeholderTextColor={C.textFaint} />
-              <TouchableOpacity onPress={() => Linking.openURL('https://console.picovoice.ai/')} style={styles.linkBtn}>
-                <Text style={styles.linkText}>{'\uD83D\uDD11'}  Get a free key at console.picovoice.ai</Text>
-              </TouchableOpacity>
+              <View style={styles.freeBadge}><Text style={styles.freeBadgeText}>{'\u2713'} Free {'\u2014'} no account needed</Text></View>
+              <Text style={styles.labelLead}>
+                Uses your phone's own voice recognition. Just say the word below and {assistantName || 'Jarvis'} answers {'\u2014'} no key, no sign-up.
+              </Text>
+              <Text style={[styles.label, { marginTop: 16 }]}>Word you call out</Text>
+              <TextInput style={styles.input} value={wakeWord} onChangeText={setWakeWord} placeholder="e.g. Jarvis" placeholderTextColor={C.textFaint} />
               <Text style={styles.hint}>
-                Free sign-up {'\u2192'} copy your AccessKey {'\u2192'} paste it above {'\u2192'} Save {'\u2192'} tap the Wake pill on the main screen.
+                Tip: use a clear, 2+ syllable word so your phone hears it reliably. Then tap the Wake pill on the main screen.
               </Text>
             </View>
 
-            {/* Money */}
             <Text style={styles.section}>Money transfer</Text>
             <View style={styles.card}>
               <Text style={styles.label}>Bank USSD template</Text>
               <TextInput style={styles.input} value={bankTemplate} onChangeText={setBankTemplate} autoCapitalize="none" placeholder="*737*1*{amount}*{account}#" placeholderTextColor={C.textFaint} />
               <Text style={styles.hint}>
-                Use your bank's transfer code with {'{amount}'} and {'{account}'} placeholders. GTB: *737*1*{'{amount}'}*{'{account}'}#. Your PIN is NEVER stored {'\u2014'} you type it on your SIM.
+                Your bank's transfer code with {'{amount}'} and {'{account}'} placeholders. GTB: *737*1*{'{amount}'}*{'{account}'}#. Your PIN is NEVER stored {'\u2014'} you type it on your SIM.
               </Text>
             </View>
 
-            {/* Advanced */}
             <Text style={styles.section}>Advanced</Text>
             <View style={styles.card}>
               <Text style={styles.label}>AI key (dev only)</Text>
@@ -119,16 +103,11 @@ const styles = StyleSheet.create({
   closeX: { color: C.textDim, fontSize: 16 },
   section: { color: C.textFaint, fontSize: 12, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', marginTop: 24, marginBottom: 10 },
   card: { backgroundColor: C.card, borderWidth: StyleSheet.hairlineWidth, borderColor: C.cardBorder, borderRadius: R.lg, padding: 16 },
+  freeBadge: { alignSelf: 'flex-start', backgroundColor: 'rgba(52,211,154,0.14)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(52,211,154,0.4)', borderRadius: R.pill, paddingHorizontal: 11, paddingVertical: 5, marginBottom: 12 },
+  freeBadgeText: { color: C.green, fontSize: 12.5, fontWeight: '700' },
   labelLead: { color: C.textDim, fontSize: 14, lineHeight: 20 },
   label: { color: C.textDim, fontSize: 12.5, marginBottom: 7, fontWeight: '600' },
   input: { backgroundColor: 'rgba(0,0,0,0.25)', color: C.text, borderWidth: StyleSheet.hairlineWidth, borderColor: C.cardBorder, borderRadius: R.md, paddingHorizontal: 14, paddingVertical: 13, fontSize: 16 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: R.pill, backgroundColor: 'rgba(0,0,0,0.25)', borderWidth: StyleSheet.hairlineWidth, borderColor: C.cardBorder },
-  chipOn: { backgroundColor: 'rgba(109,94,247,0.2)', borderColor: C.violet },
-  chipText: { color: C.textDim, fontSize: 14, fontWeight: '600' },
-  chipTextOn: { color: C.text },
-  linkBtn: { marginTop: 10 },
-  linkText: { color: C.cyan, fontSize: 14, fontWeight: '600' },
   hint: { color: C.textFaint, fontSize: 12, marginTop: 8, lineHeight: 17 },
   saveBtn: { marginTop: 28, borderRadius: R.md, overflow: 'hidden' },
   saveGrad: { paddingVertical: 17, alignItems: 'center' },

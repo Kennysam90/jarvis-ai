@@ -34,8 +34,9 @@ export default function ChatScreen() {
 
   const beginWake = useCallback(async () => {
     const c = cfg.current;
-    if (!c.wakeEnabled || !c.picoKey || !wakeAvailable()) { setWakeOn(false); return; }
-    const ok = await startWake(c.picoKey, c.wakeWord, onWakeDetected);
+    if (!c.wakeEnabled || !wakeAvailable()) { setWakeOn(false); return; }
+    const trigger = (c.wakeWord || c.assistantName || 'jarvis');
+    const ok = await startWake(trigger, onWakeDetected);
     setWakeOn(ok);
   }, []);
 
@@ -55,7 +56,7 @@ export default function ChatScreen() {
   }, [startTalk]);
 
   const resumeWake = useCallback(() => {
-    if (cfg.current.wakeEnabled && cfg.current.picoKey) setTimeout(beginWake, 600);
+    if (cfg.current.wakeEnabled) setTimeout(beginWake, 600);
   }, [beginWake]);
 
   useEffect(() => {
@@ -79,12 +80,8 @@ export default function ChatScreen() {
 
   async function toggleWake() {
     const next = !cfg.current.wakeEnabled;
-    if (next && !cfg.current.picoKey) {
-      Alert.alert(
-        'Turn on wake word',
-        'To call it by name hands-free, add a free Picovoice key:\n\n1. Open Settings (\u2699\uFE0F)\n2. Paste your Picovoice AccessKey\n3. Get one free at console.picovoice.ai',
-        [{ text: 'Open Settings', onPress: () => setShowSettings(true) }, { text: 'Later' }]
-      );
+    if (next && !wakeAvailable()) {
+      Alert.alert('Voice not available', 'Your phone\u2019s speech recognition isn\u2019t available. Make sure Google app / voice services are installed and enabled.');
       return;
     }
     cfg.current.wakeEnabled = next;
