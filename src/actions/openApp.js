@@ -82,12 +82,13 @@ export async function run(payload) {
   }
 
   if (app) {
-    // 1) deep-link scheme
-    if (app.scheme && (await tryOpen(app.scheme))) return { ok: true };
-    // 2) launch each known package variant
+    // 1) launch an exact package first (deterministic — avoids the "open with"
+    //    chooser when, e.g., both WhatsApp and WhatsApp Business are installed)
     for (const pkg of app.pkgs || []) {
       if (await tryOpen(`intent://#Intent;package=${pkg};end`)) return { ok: true };
     }
+    // 2) fall back to the deep-link scheme
+    if (app.scheme && (await tryOpen(app.scheme))) return { ok: true };
     // Not installed — tell the user, do NOT open the Store.
     const nice = key[0].toUpperCase() + key.slice(1);
     return { ok: false, error: `${nice} doesn\u2019t seem to be installed on your phone. Say \u201cdownload ${nice} from Play Store\u201d if you\u2019d like to install it.` };
