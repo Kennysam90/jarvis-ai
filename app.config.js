@@ -18,6 +18,15 @@ module.exports = {
     orientation: 'portrait',
     userInterfaceStyle: 'dark',
     newArchEnabled: false,
+    // Over-the-air updates: future JS/UI changes are pushed with `eas update`
+    // and the app applies them on next launch — no reinstall needed.
+    runtimeVersion: { policy: 'appVersion' },
+    updates: {
+      url: 'https://u.expo.dev/04cbeab6-2e58-4abb-b301-e0e454af68a9',
+      enabled: true,
+      checkAutomatically: 'ON_LOAD',
+      fallbackToCacheTimeout: 15000
+    },
     android: {
       package: 'com.kenny.jarvisai',
       versionCode: 1,

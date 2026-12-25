@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
   botBubble: { flex: 1, backgroundColor: C.card, borderWidth: StyleSheet.hairlineWidth, borderColor: C.cardBorder, paddingVertical: 12, paddingHorizontal: 15, borderRadius: R.lg, borderBottomLeftRadius: 6 },
   botText: { color: C.text, fontSize: 15.5, lineHeight: 22 },
 
-  inputWrap: { flexDirection: 'row', alignItems: 'flex-end', gap: 9, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.cardBorder, backgroundColor: 'rgba(8,6,16,0.7)' },
+  inputWrap: { flexDirection: 'row', alignItems: 'flex-end', gap: 9, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 96, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.cardBorder, backgroundColor: 'rgba(8,6,16,0.92)' },
   micBtn: { width: 46, height: 46, borderRadius: 23, overflow: 'hidden' },
   round: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   input: { flex: 1, maxHeight: 120, backgroundColor: C.card, borderWidth: StyleSheet.hairlineWidth, borderColor: C.cardBorder, color: C.text, borderRadius: R.lg, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, fontSize: 15.5 }

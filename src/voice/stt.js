@@ -21,10 +21,21 @@ export function useSpeech(onFinal, onError) {
   const [partial, setPartial] = useState('');
   const activeRef = useRef(false);
   const gotResult = useRef(false);
+  const lastText = useRef('');
+  const delivered = useRef(false);
   const watchdog = useRef(null);
 
   const clearWatchdog = () => { if (watchdog.current) { clearTimeout(watchdog.current); watchdog.current = null; } };
-  const finish = (silent) => { activeRef.current = false; clearWatchdog(); setListening(false); return silent; };
+  const finish = () => { activeRef.current = false; clearWatchdog(); setListening(false); };
+  // Send the captured text to the AI. Many Android recognizers emit the words as
+  // an interim result but NEVER flag one as "final" — so we also deliver the last
+  // thing we heard when listening ends. deliver() guards against double-sending.
+  const deliver = (text) => {
+    if (delivered.current) return;
+    delivered.current = true;
+    finish();
+    if (text && typeof onFinal === 'function') onFinal(text);
+  };
   const fail = (code) => {
     if (!activeRef.current) return;
     activeRef.current = false; clearWatchdog(); setListening(false);
@@ -37,10 +48,14 @@ export function useSpeech(onFinal, onError) {
   useSpeechRecognitionEvent('speechstart', () => { if (activeRef.current) clearWatchdog(); });
   useSpeechRecognitionEvent('end', () => {
     if (!activeRef.current) return;
-    finish();
-    if (!gotResult.current) fail('no-speech');
+    if (lastText.current) deliver(lastText.current);
+    else { finish(); if (!gotResult.current) fail('no-speech'); }
   });
-  useSpeechRecognitionEvent('error', (e) => { fail((e && e.error) || 'aborted'); });
+  useSpeechRecognitionEvent('error', (e) => {
+    // If we already heard words, use them rather than erroring out.
+    if (activeRef.current && lastText.current) { deliver(lastText.current); return; }
+    fail((e && e.error) || 'aborted');
+  });
   useSpeechRecognitionEvent('result', (e) => {
     if (!activeRef.current) return;
     clearWatchdog();
@@ -48,8 +63,9 @@ export function useSpeech(onFinal, onError) {
     const text = r && r.transcript;
     if (!text) return;
     gotResult.current = true;
+    lastText.current = text;
     setPartial(text);
-    if (e.isFinal) { finish(); if (typeof onFinal === 'function') onFinal(text); }
+    if (e.isFinal) deliver(text);
   });
 
   const start = useCallback(async () => {
@@ -72,6 +88,8 @@ export function useSpeech(onFinal, onError) {
 
       setPartial('');
       gotResult.current = false;
+      lastText.current = '';
+      delivered.current = false;
       activeRef.current = true;
       setListening(true);
 
@@ -96,8 +114,13 @@ export function useSpeech(onFinal, onError) {
   }, [onError]);
 
   const stop = useCallback(async () => {
-    finish();
+    // Ask the recognizer to stop; its 'end' event delivers what we heard.
     try { ExpoSpeechRecognitionModule.stop(); } catch {}
+    // Safety net in case no 'end' arrives.
+    setTimeout(() => {
+      if (!activeRef.current) return;
+      if (lastText.current) deliver(lastText.current); else finish();
+    }, 1500);
   }, []);
 
   return { listening, partial, start, stop };
