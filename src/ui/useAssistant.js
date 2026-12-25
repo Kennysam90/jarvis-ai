@@ -114,7 +114,14 @@ export function useAssistant() {
 
   const onCancel = useCallback(() => { setConfirm(null); pending.current = null; push('assistant', 'Okay, cancelled.'); }, []);
 
-  const { listening, partial, start, stop } = useSpeech((finalText) => { setVoiceTick((t) => t + 1); handleSend(finalText); });
+  const { listening, partial, start, stop } = useSpeech(
+    (finalText) => { setVoiceTick((t) => t + 1); handleSend(finalText); },
+    (code, message) => {
+      setVoiceTick((t) => t + 1);
+      if (message) { push('assistant', message); speak(message); }
+      resumeWake();
+    }
+  );
 
   const startListening = useCallback(async () => {
     await stopWake(); setWakeOn(false);

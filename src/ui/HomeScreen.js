@@ -80,9 +80,12 @@ export default function HomeScreen({ assistant, onQuick, onAsk, onVoice, onOpenC
         <Text style={styles.section}>Your assistant can</Text>
         <GlassCard style={styles.banner}>
           {[
-            { icon: 'call', color: '#34D399', t: 'Make calls & send messages' },
+            { icon: 'call', color: '#34D399', t: 'Call, text & WhatsApp your contacts' },
             { icon: 'cash', color: '#FBBF24', t: 'Transfer money (you approve + PIN)' },
-            { icon: 'calendar', color: '#38BDF8', t: 'Book appointments & reminders' },
+            { icon: 'alarm', color: '#F472B6', t: 'Set alarms, timers & appointments' },
+            { icon: 'navigate', color: '#38BDF8', t: 'Get directions & navigate' },
+            { icon: 'logo-youtube', color: '#FB5E6B', t: 'Play music & videos on YouTube' },
+            { icon: 'search', color: '#A78BFA', t: 'Search the web & answer questions' },
             { icon: 'apps', color: '#A855F7', t: 'Open any app on your phone' }
           ].map((row, i) => (
             <View key={i} style={[styles.bannerRow, i > 0 && styles.bannerDivider]}>

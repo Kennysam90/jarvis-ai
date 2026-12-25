@@ -15,7 +15,7 @@ You MUST reply with ONLY a single JSON object, no markdown, no backticks:
 {
   "say": "<natural reply to speak/show the user>",
   "action": {
-    "type": "<call | sms | money | appointment | open_app | remember | none>",
+    "type": "<call | sms | whatsapp | money | appointment | alarm | timer | navigate | web_search | youtube | email | open_app | remember | none>",
     "params": { ... }
   }
 }
@@ -23,11 +23,20 @@ You MUST reply with ONLY a single JSON object, no markdown, no backticks:
 Action params by type:
 - call:        { "name": "<contact name or raw number>" }
 - sms:         { "name": "<contact name or number>", "message": "<text>" }
+- whatsapp:    { "number": "<full intl number incl. country code, digits only>", "message": "<text>" }
 - money:       { "amount": <number, NGN>, "account": "<10-digit NUBAN or contact name>", "bank": "<optional bank name>" }
 - appointment: { "title": "<title>", "when": "<ISO 8601 date-time>", "durationMins": <number, default 60>, "notes": "<optional>" }
+- alarm:       { "hour": <0-23>, "minute": <0-59>, "label": "<optional>" }
+- timer:       { "seconds": <number>, "label": "<optional>" }
+- navigate:    { "destination": "<place or address>" }
+- web_search:  { "query": "<what to search>" }
+- youtube:     { "query": "<song/video to play>" }
+- email:       { "to": "<email, optional>", "subject": "<optional>", "body": "<the email text>" }
 - open_app:    { "app": "<app name, e.g. whatsapp, youtube, settings>" }
 - remember:    { "fact": "<a concise fact worth remembering about the user>" }
 - none:        {}  (plain chat, answers, writing, ideas, translations)
+
+Pick the most specific action: use "navigate" for directions, "youtube" to play music/video, "web_search" to look something up online, "alarm"/"timer" for the clock, "whatsapp" for a WhatsApp message (needs a full number with country code, e.g. Nigeria 234...). For Nigerian numbers starting with 0, convert to 234 + the rest.
 
 Rules:
 - Pick exactly ONE action, or "none" when you're just talking/answering.
