@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import ChatScreen from './src/ui/ChatScreen';
+import RootApp from './src/ui/RootApp';
 import OnboardingScreen from './src/onboarding/OnboardingScreen';
 import { getPrefs } from './src/store/prefs';
 
@@ -21,11 +21,11 @@ export default function App() {
     <SafeAreaProvider>
       <StatusBar style="light" />
       {!ready ? (
-        <View style={{ flex: 1, backgroundColor: '#0e0e13', justifyContent: 'center' }}>
-          <ActivityIndicator color="#4f7cff" />
+        <View style={{ flex: 1, backgroundColor: '#070510', justifyContent: 'center' }}>
+          <ActivityIndicator color="#8B5CF6" />
         </View>
       ) : setupDone ? (
-        <ChatScreen />
+        <RootApp />
       ) : (
         <OnboardingScreen onDone={() => setSetupDone(true)} />
       )}

@@ -3,6 +3,18 @@ import * as sms from './sms';
 import * as money from './money';
 import * as calendar from './calendar';
 import * as openApp from './openApp';
+import { addMemory } from '../store/memory';
+
+const remember = {
+  async preview(params) {
+    const fact = (params && params.fact) ? String(params.fact) : '';
+    return { ok: !!fact, title: 'Remember', detail: fact, payload: { fact } };
+  },
+  async run(payload) {
+    if (payload && payload.fact) await addMemory(payload.fact);
+    return { ok: true };
+  }
+};
 
 /**
  * Maps an action type -> its handler and whether it needs explicit confirmation.
@@ -14,7 +26,8 @@ const REGISTRY = {
   sms: { mod: sms, confirm: true },
   money: { mod: money, confirm: true },
   appointment: { mod: calendar, confirm: true },
-  open_app: { mod: openApp, confirm: false }
+  open_app: { mod: openApp, confirm: false },
+  remember: { mod: remember, confirm: false }
 };
 
 export function isKnown(type) {

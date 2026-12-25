@@ -1,35 +1,56 @@
-/** Jarvis design tokens — a dark, premium "intelligent assistant" look. */
+/** Jarvis design system — premium dark "liquid glass" AI assistant look. */
 export const C = {
-  // backgrounds
-  bg0: '#07070B',
-  bg1: '#0E0D18',
-  bg2: '#141327',
-  card: 'rgba(255,255,255,0.055)',
-  cardBorder: 'rgba(255,255,255,0.09)',
-  glass: 'rgba(20,19,39,0.72)',
+  // backgrounds (deep violet-black)
+  bg0: '#070510',
+  bg1: '#0C0918',
+  bg2: '#140E24',
+  bg3: '#1A1230',
+
+  // glass surfaces
+  card: 'rgba(255,255,255,0.045)',
+  cardStrong: 'rgba(255,255,255,0.08)',
+  cardBorder: 'rgba(255,255,255,0.085)',
+  cardBorderStrong: 'rgba(167,139,250,0.28)',
 
   // text
-  text: '#F4F5FB',
-  textDim: '#9AA0B8',
-  textFaint: '#656A82',
+  text: '#F3F1FB',
+  textDim: '#A39FC0',
+  textFaint: '#6E6990',
 
   // accents
-  violet: '#7B5CFF',
-  indigo: '#5B7CFA',
-  cyan: '#45C8FF',
-  green: '#34D39A',
-  red: '#FF5C6C',
+  violet: '#8B5CF6',
+  violetLite: '#A78BFA',
+  indigo: '#6366F1',
+  purple: '#A855F7',
+  pink: '#EC4899',
+  cyan: '#38BDF8',
+  green: '#34D399',
+  amber: '#FBBF24',
+  red: '#FB5E6B',
 
   white: '#FFFFFF'
 };
 
 export const G = {
-  brand: ['#6D5EF7', '#9B5CF6'],      // primary buttons / brand
-  orb: ['#7B5CFF', '#45C8FF'],        // AI avatar orb
-  user: ['#5B7CFA', '#8A5CF6'],       // user message bubble
-  bg: ['#0A0916', '#0E0D18', '#08080E'],
-  danger: ['#FF5C6C', '#E53950'],
-  mic: ['#FF5C6C', '#FF3D7F']
+  brand: ['#8B5CF6', '#A855F7'],          // primary buttons
+  brandDeep: ['#6D28D9', '#9333EA'],
+  orb: ['#A855F7', '#6366F1', '#38BDF8'], // glossy AI sphere
+  orbRing: ['#C084FC', '#818CF8'],
+  user: ['#7C3AED', '#A855F7'],           // user bubble
+  bg: ['#0A0714', '#0E0920', '#080611'],
+  glow: ['rgba(139,92,246,0.35)', 'rgba(139,92,246,0)'],
+  danger: ['#FB5E6B', '#E11D48'],
+  mic: ['#A855F7', '#6366F1'],
+  card: ['rgba(255,255,255,0.07)', 'rgba(255,255,255,0.02)']
 };
 
-export const R = { sm: 12, md: 16, lg: 20, xl: 28, pill: 999 };
+export const R = { xs: 10, sm: 14, md: 18, lg: 22, xl: 28, xxl: 34, pill: 999 };
+
+// time-based greeting helper
+export function greeting() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good Morning';
+  if (h < 17) return 'Good Afternoon';
+  if (h < 21) return 'Good Evening';
+  return 'Good Evening';
+}

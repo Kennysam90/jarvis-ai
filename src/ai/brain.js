@@ -1,5 +1,6 @@
 import { BROKER_URL, getSecret } from '../config';
 import { jarvisSystemPrompt } from './prompt';
+import { getMemories } from '../store/memory';
 
 /**
  * Ask Jarvis what to do. Returns { say, action } parsed from the model's JSON.
@@ -7,7 +8,8 @@ import { jarvisSystemPrompt } from './prompt';
  */
 export async function askJarvis(userText, { userName, assistantName, history = [] } = {}) {
   const now = new Date().toString();
-  const system = jarvisSystemPrompt(userName, assistantName) + `\n\nCurrent date/time: ${now}`;
+  const memories = await getMemories();
+  const system = jarvisSystemPrompt(userName, assistantName, memories) + `\n\nCurrent date/time: ${now}`;
 
   let raw;
   if (BROKER_URL) {
