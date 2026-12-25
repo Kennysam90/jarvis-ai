@@ -11,7 +11,7 @@ import { getSecret } from '../config';
 import { getPrefs, setPrefs } from '../store/prefs';
 import { speak } from '../voice/tts';
 import { useSpeech } from '../voice/stt';
-import { startWake, stopWake, wakeAvailable } from '../wake/service';
+import { startWake, stopWake, wakeAvailable, consumePendingWake, setAssistantLabel } from '../wake/service';
 import ConfirmSheet from './ConfirmSheet';
 import SettingsModal from './SettingsModal';
 import { Orb, GradientButton, TypingDots } from './components';
@@ -39,13 +39,20 @@ export default function ChatScreen() {
     setWakeOn(ok);
   }, []);
 
-  const onWakeDetected = useCallback(async () => {
+  const startTalk = useCallback(async () => {
+    consumePendingWake();
     await stopWake();
     setWakeOn(false);
     speak('Yes?');
     push('assistant', 'Yes? I\u2019m listening\u2026');
     setTimeout(() => start(), 400);
   }, []);
+
+  const onWakeDetected = useCallback(async () => {
+    // If fired while backgrounded, the resume handler runs the talk flow instead.
+    if (AppState.currentState !== 'active') return;
+    startTalk();
+  }, [startTalk]);
 
   const resumeWake = useCallback(() => {
     if (cfg.current.wakeEnabled && cfg.current.picoKey) setTimeout(beginWake, 600);
@@ -57,10 +64,16 @@ export default function ChatScreen() {
       const picoKey = (await getSecret('picovoiceKey')) || '';
       cfg.current = { picoKey, wakeWord: p.wakeWord, wakeEnabled: p.wakeEnabled, assistantName: p.assistantName };
       setAssistantName(p.assistantName);
+      setAssistantLabel(p.assistantName);
       push('assistant', `Hi Kenny \u2014 I\u2019m ${p.assistantName}. Ask me to call someone, send a message, book something, transfer money, or open an app.`);
       beginWake();
     })();
-    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') resumeWake(); });
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') {
+        if (consumePendingWake()) startTalk();
+        else resumeWake();
+      }
+    });
     return () => { stopWake(); sub.remove(); };
   }, []);
 

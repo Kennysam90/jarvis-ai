@@ -29,13 +29,15 @@ module.exports = {
         'android.permission.RECORD_AUDIO',
         'android.permission.READ_PHONE_STATE',
         'android.permission.FOREGROUND_SERVICE',
-        'android.permission.FOREGROUND_SERVICE_MICROPHONE'
+        'android.permission.FOREGROUND_SERVICE_MICROPHONE',
+        'android.permission.POST_NOTIFICATIONS'
         // SEND_SMS is intentionally NOT requested: we use the SMS composer
         // (expo-sms) so the user taps send. Add SEND_SMS only if you ship a
         // native silent-send module and get Play Store approval.
       ]
     },
     plugins: [
+      './plugins/withNotifeeMicFgs',
       'expo-asset',
       [
         'expo-build-properties',
