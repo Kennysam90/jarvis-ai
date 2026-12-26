@@ -36,7 +36,7 @@ export default function ProfileScreen({ assistant, onOpenSettings, onOpenMemory,
         <GlassCard style={styles.group}>
           <Row icon="sparkles" color={C.violet} title="Memory" sub="What the assistant remembers" onPress={onOpenMemory} />
           <View style={styles.divider} />
-          <Row icon="information-circle" color={C.cyan} title="Phone notifications" sub="Let Jarvis read what you missed" onPress={onOpenNotifications} />
+          <Row icon="information-circle" color={C.cyan} title="Phone notifications" sub="Let Nova read what you missed" onPress={onOpenNotifications} />
           <View style={styles.divider} />
           <Row icon="radio" color={C.green} title="Wake word"
             sub={A.wakeDownloading ? `Downloading voice pack\u2026 ${Math.round((A.wakeProgress || 0) * 100)}%` : (A.wakeOn ? 'Listening silently \u2014 no beep' : 'Tap to turn on (silent, offline)')}
@@ -52,7 +52,7 @@ export default function ProfileScreen({ assistant, onOpenSettings, onOpenMemory,
         <GlassCard style={styles.group}>
           <Row icon="shield-checkmark" color={C.green} title="Privacy" sub="Actions need your approval; PIN never stored" onPress={() => {}} />
           <View style={styles.divider} />
-          <Row icon="information-circle" color={C.violetLite} title="Version" sub="Jarvis AI 1.0" onPress={() => {}} right={<Text style={styles.ver}>1.0</Text>} />
+          <Row icon="information-circle" color={C.violetLite} title="Version" sub="Nova AI 1.0" onPress={() => {}} right={<Text style={styles.ver}>1.0</Text>} />
         </GlassCard>
 
         <Text style={styles.footer}>Your data stays on your phone.</Text>

@@ -35,7 +35,7 @@ export default function ConfirmSheet({ visible, preview, assistantName, onConfir
           {danger ? (
             <View style={styles.warnBox}>
               <Icon name="lock-closed" size={15} color="#FFB4BC" style={{ marginRight: 8 }} />
-              <Text style={styles.warnText}>You enter your PIN on your SIM to approve. {assistantName || 'Jarvis'} never sees it.</Text>
+              <Text style={styles.warnText}>You enter your PIN on your SIM to approve. {assistantName || 'Nova'} never sees it.</Text>
             </View>
           ) : null}
 

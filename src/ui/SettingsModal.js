@@ -18,15 +18,15 @@ export default function SettingsModal({ visible, onClose }) {
     (async () => {
       const p = await getPrefs();
       setUserName((await getSecret('userName')) || '');
-      setAssistantName(p.assistantName || 'Jarvis');
-      setWakeWord(p.wakeWord || p.assistantName || 'Jarvis');
+      setAssistantName(p.assistantName || 'Nova');
+      setWakeWord(p.wakeWord || p.assistantName || 'Nova');
       setGeminiKey((await getSecret('geminiKey')) || '');
       setBankTemplate((await getSecret('bankTemplate')) || '');
     })();
   }, [visible]);
 
   async function save() {
-    const name = assistantName.trim() || 'Jarvis';
+    const name = assistantName.trim() || 'Nova';
     await setSecret('userName', userName.trim());
     await setSecret('geminiKey', geminiKey.trim());
     await setSecret('bankTemplate', bankTemplate.trim());
@@ -50,17 +50,17 @@ export default function SettingsModal({ visible, onClose }) {
               <Text style={styles.label}>Your name</Text>
               <TextInput style={styles.input} value={userName} onChangeText={setUserName} placeholder="e.g. Kenny" placeholderTextColor={C.textFaint} />
               <Text style={[styles.label, { marginTop: 16 }]}>Assistant name</Text>
-              <TextInput style={styles.input} value={assistantName} onChangeText={setAssistantName} placeholder="e.g. Jarvis" placeholderTextColor={C.textFaint} />
+              <TextInput style={styles.input} value={assistantName} onChangeText={setAssistantName} placeholder="e.g. Nova" placeholderTextColor={C.textFaint} />
             </View>
 
             <Text style={styles.section}>Hands-free wake word</Text>
             <View style={styles.card}>
               <View style={styles.freeBadge}><Text style={styles.freeBadgeText}>{'\u2713'} Free {'\u2014'} no account needed</Text></View>
               <Text style={styles.labelLead}>
-                Uses your phone's own voice recognition. Just say the word below and {assistantName || 'Jarvis'} answers {'\u2014'} no key, no sign-up.
+                Silent offline wake word. Just say the word below and {assistantName || 'Nova'} answers {'\u2014'} no beep, no internet, no sign-up.
               </Text>
               <Text style={[styles.label, { marginTop: 16 }]}>Word you call out</Text>
-              <TextInput style={styles.input} value={wakeWord} onChangeText={setWakeWord} placeholder="e.g. Jarvis" placeholderTextColor={C.textFaint} />
+              <TextInput style={styles.input} value={wakeWord} onChangeText={setWakeWord} placeholder="e.g. Nova" placeholderTextColor={C.textFaint} />
               <Text style={styles.hint}>
                 Tip: use a clear, 2+ syllable word so your phone hears it reliably. Then tap the Wake pill on the main screen.
               </Text>

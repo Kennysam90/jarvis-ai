@@ -22,8 +22,8 @@ export async function ensureCallPhone() {
   const res = await PermissionsAndroid.request(
     PermissionsAndroid.PERMISSIONS.CALL_PHONE,
     {
-      title: 'Allow Jarvis to place calls',
-      message: 'Jarvis dials the number; you can hang up any time.',
+      title: 'Allow Nova to place calls',
+      message: 'Nova dials the number; you can hang up any time.',
       buttonPositive: 'Allow'
     }
   );
@@ -35,7 +35,7 @@ export async function ensureMic() {
   const res = await PermissionsAndroid.request(
     PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
     {
-      title: 'Allow Jarvis to listen',
+      title: 'Allow Nova to listen',
       message: 'So you can speak your commands.',
       buttonPositive: 'Allow'
     }

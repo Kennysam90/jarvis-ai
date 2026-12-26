@@ -10,7 +10,7 @@
  */
 module.exports = {
   expo: {
-    name: 'Jarvis AI',
+    name: 'Nova AI',
     slug: 'jarvis-ai',
     owner: 'kenny508',
     scheme: 'jarvis',
@@ -83,17 +83,17 @@ module.exports = {
       [
         'expo-speech-recognition',
         {
-          microphonePermission: 'Jarvis listens so you can speak your commands.',
-          speechRecognitionPermission: 'Jarvis converts your speech to text to understand you.'
+          microphonePermission: 'Nova listens so you can speak your commands.',
+          speechRecognitionPermission: 'Nova converts your speech to text to understand you.'
         }
       ],
       [
         'expo-contacts',
-        { contactsPermission: 'Jarvis uses contacts so you can say "call Mum".' }
+        { contactsPermission: 'Nova uses contacts so you can say "call Mum".' }
       ],
       [
         'expo-calendar',
-        { calendarPermission: 'Jarvis books appointments on your calendar.' }
+        { calendarPermission: 'Nova books appointments on your calendar.' }
       ]
     ],
     extra: {

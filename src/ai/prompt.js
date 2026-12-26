@@ -4,7 +4,7 @@
  */
 export function jarvisSystemPrompt(userName, assistantName, memories = []) {
   const who = userName ? `Your user's name is ${userName}. ` : '';
-  const me = assistantName || 'Jarvis';
+  const me = assistantName || 'Nova';
   const mem = memories && memories.length
     ? `\n\nThings you remember about the user (use them naturally, don't recite them):\n- ${memories.map((m) => m.text).join('\n- ')}`
     : '';

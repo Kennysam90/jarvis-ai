@@ -42,7 +42,7 @@ let lastFire = 0;
 let fgRunning = false;
 let channelReady = false;
 let pendingWake = false;
-let assistantLabel = 'Jarvis';
+let assistantLabel = 'Nova';
 
 function getVosk() {
   if (!Vosk) return null;

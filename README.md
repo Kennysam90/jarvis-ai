@@ -1,11 +1,11 @@
-# 🤖 Jarvis AI — voice assistant for Android
+# 🤖 Nova AI — voice assistant for Android
 
 A sellable AI assistant that controls an Android phone **only with the user's
 permission**. Built with React Native + Expo.
 
 > **Honest scope:** Android only (iPhone blocks calls/SMS/control). Money moves
-> via **USSD** — Jarvis builds your bank's transfer code and opens the dialer;
-> **you enter your PIN on your SIM**. Jarvis never sees your bank login or PIN.
+> via **USSD** — Nova builds your bank's transfer code and opens the dialer;
+> **you enter your PIN on your SIM**. Nova never sees your bank login or PIN.
 
 ## What it can do (Phase 1 — built)
 | Command example | What happens |

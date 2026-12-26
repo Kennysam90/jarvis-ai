@@ -27,7 +27,7 @@ export async function addNotification(n) {
     };
     if (!item.title && !item.text) return;
     // Skip our own foreground-service / ongoing notifications.
-    if (/jarvis|listening/i.test(item.title) && /tap to/i.test(item.text)) return;
+    if (/nova|jarvis|listening/i.test(item.title) && /tap to/i.test(item.text)) return;
     list.unshift(item);
     await AsyncStorage.setItem(KEY, JSON.stringify(list.slice(0, MAX)));
   } catch {}

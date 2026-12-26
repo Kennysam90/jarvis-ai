@@ -20,7 +20,7 @@ export function useAssistant() {
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(null);
   const [wakeOn, setWakeOn] = useState(false);
-  const [assistantName, setAssistantName] = useState('Jarvis');
+  const [assistantName, setAssistantName] = useState('Nova');
   const [userName, setUserName] = useState('');
   const [ready, setReady] = useState(false);
   const [voiceTick, setVoiceTick] = useState(0);
@@ -29,14 +29,14 @@ export function useAssistant() {
 
   const pending = useRef(null);
   const queue = useRef([]);
-  const cfg = useRef({ wakeWord: 'jarvis', wakeEnabled: false, assistantName: 'Jarvis' });
+  const cfg = useRef({ wakeWord: 'nova', wakeEnabled: false, assistantName: 'Nova' });
 
   const push = (role, text) => setMessages((m) => [...m, { role, text, t: Date.now() }]);
 
   const beginWake = useCallback(async () => {
     const c = cfg.current;
     if (!c.wakeEnabled || !wakeAvailable()) { setWakeOn(false); return false; }
-    const trigger = c.wakeWord || c.assistantName || 'jarvis';
+    const trigger = c.wakeWord || c.assistantName || 'nova';
     const ok = await startWake(trigger, onWakeDetected);
     setWakeOn(ok);
     return ok;
@@ -172,7 +172,7 @@ export function useAssistant() {
   }, [busy, resumeWake, runQueue]);
 
   const seeImage = useCallback(() => {
-    Alert.alert('Show ' + (cfg.current.assistantName || 'Jarvis') + ' a photo', 'Pick where the picture comes from.', [
+    Alert.alert('Show ' + (cfg.current.assistantName || 'Nova') + ' a photo', 'Pick where the picture comes from.', [
       { text: 'Take a photo', onPress: () => sendImage(true) },
       { text: 'Choose from gallery', onPress: () => sendImage(false) },
       { text: 'Cancel', style: 'cancel' }

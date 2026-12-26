@@ -15,7 +15,7 @@ import { C, G, R } from '../ui/theme';
  * mic/contacts, and (optionally) adds their bank USSD template.
  */
 export default function OnboardingScreen({ onDone }) {
-  const [assistantName, setAssistantName] = useState('Jarvis');
+  const [assistantName, setAssistantName] = useState('Nova');
   const [wakeWord, setWakeWord] = useState('');
   const [userName, setUserName] = useState('');
   const [geminiKey, setGeminiKey] = useState('');
@@ -61,7 +61,7 @@ export default function OnboardingScreen({ onDone }) {
           </View>
 
           <Step n="1" title="Name your assistant">
-            <TextInput style={styles.input} value={assistantName} onChangeText={setAssistantName} placeholder="e.g. Jarvis, Nova, Max" placeholderTextColor={C.textFaint} />
+            <TextInput style={styles.input} value={assistantName} onChangeText={setAssistantName} placeholder="e.g. Nova, Max, Ava" placeholderTextColor={C.textFaint} />
           </Step>
 
           <Step n="2" title="Wake word (hands-free)">
@@ -69,7 +69,7 @@ export default function OnboardingScreen({ onDone }) {
             <Text style={styles.hint}>
               The word you call out to wake it. Uses your phone's own voice recognition {'\u2014'} nothing to sign up for. Leave blank to use the name above.
             </Text>
-            <TextInput style={styles.input} value={wakeWord} onChangeText={setWakeWord} placeholder={assistantName || 'Jarvis'} placeholderTextColor={C.textFaint} />
+            <TextInput style={styles.input} value={wakeWord} onChangeText={setWakeWord} placeholder={assistantName || 'Nova'} placeholderTextColor={C.textFaint} />
           </Step>
 
           <Step n="3" title="Your name">

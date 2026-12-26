@@ -45,9 +45,9 @@ export default function NotificationsScreen({ onBack }) {
         ) : !granted ? (
           <GlassCard style={styles.permCard}>
             <Icon name="information-circle" size={30} color={C.violetLite} />
-            <Text style={styles.permTitle}>Let Jarvis read your notifications</Text>
+            <Text style={styles.permTitle}>Let Nova read your notifications</Text>
             <Text style={styles.permSub}>
-              Grant “Notification access” so Jarvis can tell you what you missed (WhatsApp, calls, SMS, apps). You can turn this off any time in phone Settings.
+              Grant “Notification access” so Nova can tell you what you missed (WhatsApp, calls, SMS, apps). You can turn this off any time in phone Settings.
             </Text>
             <TouchableOpacity activeOpacity={0.9} onPress={requestNotifPermission} style={styles.grantBtn}>
               <LinearGradient colors={G.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.grantInner}>
@@ -57,7 +57,7 @@ export default function NotificationsScreen({ onBack }) {
             <Text style={styles.permHint}>After granting, come back here — new notifications will appear.</Text>
           </GlassCard>
         ) : list.length === 0 ? (
-          <GlassCard style={styles.info}><Text style={styles.infoText}>No notifications captured yet. New ones will show here, and you can ask Jarvis “what did I miss?”.</Text></GlassCard>
+          <GlassCard style={styles.info}><Text style={styles.infoText}>No notifications captured yet. New ones will show here, and you can ask Nova “what did I miss?”.</Text></GlassCard>
         ) : (
           list.map((n, i) => (
             <GlassCard key={i} style={styles.item}>
