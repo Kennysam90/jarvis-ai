@@ -17,6 +17,11 @@ export const BROKER_URL =
     Constants.expoConfig.extra.brokerUrl) ||
   '';
 
+// Vision endpoint lives next to the chat endpoint on the same broker.
+export const VISION_URL = BROKER_URL
+  ? (/\/jarvis$/.test(BROKER_URL) ? BROKER_URL.replace(/\/jarvis$/, '/jarvis-vision') : BROKER_URL + '-vision')
+  : '';
+
 const KEYS = {
   geminiKey: 'jarvis.geminiKey',
   bankTemplate: 'jarvis.bankTemplate', // e.g. "*737*1*{amount}*{account}#"

@@ -92,6 +92,9 @@ export default function ChatScreen({ assistant, draft, clearDraft, onVoice }) {
       {/* Input */}
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.inputWrap}>
+          <TouchableOpacity activeOpacity={0.85} onPress={A.seeImage} style={styles.plainBtn}>
+            <Icon name="camera" size={22} color={C.violetLite} />
+          </TouchableOpacity>
           <TouchableOpacity activeOpacity={0.85} onPress={micTap} style={styles.micBtn}>
             <LinearGradient colors={A.listening ? G.danger : G.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.round}>
               <Icon name={A.listening ? 'stop' : 'mic'} size={19} color={C.white} />
@@ -143,6 +146,7 @@ const styles = StyleSheet.create({
 
   inputWrap: { flexDirection: 'row', alignItems: 'flex-end', gap: 9, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 96, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.cardBorder, backgroundColor: 'rgba(8,6,16,0.92)' },
   micBtn: { width: 46, height: 46, borderRadius: 23, overflow: 'hidden' },
+  plainBtn: { width: 42, height: 46, alignItems: 'center', justifyContent: 'center' },
   round: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   input: { flex: 1, maxHeight: 120, backgroundColor: C.card, borderWidth: StyleSheet.hairlineWidth, borderColor: C.cardBorder, color: C.text, borderRadius: R.lg, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, fontSize: 15.5 }
 });

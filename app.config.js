@@ -14,7 +14,7 @@ module.exports = {
     slug: 'jarvis-ai',
     owner: 'kenny508',
     scheme: 'jarvis',
-    version: '0.1.0',
+    version: '0.2.0',
     orientation: 'portrait',
     userInterfaceStyle: 'dark',
     icon: './assets/icon.png',
@@ -30,7 +30,7 @@ module.exports = {
     },
     android: {
       package: 'com.kenny.jarvisai',
-      versionCode: 2,
+      versionCode: 3,
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
         backgroundColor: '#05010F'
@@ -44,7 +44,8 @@ module.exports = {
         'android.permission.READ_PHONE_STATE',
         'android.permission.FOREGROUND_SERVICE',
         'android.permission.FOREGROUND_SERVICE_MICROPHONE',
-        'android.permission.POST_NOTIFICATIONS'
+        'android.permission.POST_NOTIFICATIONS',
+        'android.permission.CAMERA'
         // SEND_SMS is intentionally NOT requested: we use the SMS composer
         // (expo-sms) so the user taps send. Add SEND_SMS only if you ship a
         // native silent-send module and get Play Store approval.
@@ -60,6 +61,13 @@ module.exports = {
           imageWidth: 240,
           resizeMode: 'contain',
           backgroundColor: '#05010F'
+        }
+      ],
+      [
+        'expo-image-picker',
+        {
+          photosPermission: 'Allow $(PRODUCT_NAME) to see photos you choose so it can understand them.',
+          cameraPermission: 'Allow $(PRODUCT_NAME) to take a photo for the assistant to look at.'
         }
       ],
       [

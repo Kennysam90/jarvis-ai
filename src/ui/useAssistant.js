@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { AppState, Alert } from 'react-native';
-import { askJarvis } from '../ai/brain';
+import { askJarvis, askJarvisVision } from '../ai/brain';
+import { captureImage } from '../vision/pickImage';
 import { previewAction, runAction } from '../actions/registry';
 import { getSecret } from '../config';
 import { getPrefs, setPrefs } from '../store/prefs';
@@ -132,6 +133,37 @@ export function useAssistant() {
 
   const onCancel = useCallback(() => { setConfirm(null); pending.current = null; push('assistant', 'Okay, cancelled.'); runQueue(); }, [runQueue]);
 
+  // Vision: look at a photo (camera or gallery) and respond.
+  const sendImage = useCallback(async (fromCamera) => {
+    if (busy) return;
+    await stopWake(); setWakeOn(false);
+    const r = await captureImage(fromCamera);
+    if (r.canceled) { resumeWake(); return; }
+    if (r.error) { push('assistant', r.error); speak(r.error); resumeWake(); return; }
+    push('user', fromCamera ? '\uD83D\uDCF7 Photo' : '\uD83D\uDDBC\uFE0F Photo');
+    setBusy(true);
+    try {
+      const uName = await getSecret('userName');
+      const { say, actions } = await askJarvisVision(r.base64, r.mimeType, '', { userName: uName, assistantName: cfg.current.assistantName });
+      push('assistant', say); speak(say);
+      queue.current = Array.isArray(actions) ? actions.slice() : [];
+      await runQueue();
+    } catch (e) {
+      push('assistant', 'I couldn\u2019t analyse that image: ' + (e.message || 'error'));
+    } finally {
+      setBusy(false);
+      resumeWake();
+    }
+  }, [busy, resumeWake, runQueue]);
+
+  const seeImage = useCallback(() => {
+    Alert.alert('Show ' + (cfg.current.assistantName || 'Jarvis') + ' a photo', 'Pick where the picture comes from.', [
+      { text: 'Take a photo', onPress: () => sendImage(true) },
+      { text: 'Choose from gallery', onPress: () => sendImage(false) },
+      { text: 'Cancel', style: 'cancel' }
+    ]);
+  }, [sendImage]);
+
   const { listening, partial, start, stop } = useSpeech(
     (finalText) => { setVoiceTick((t) => t + 1); handleSend(finalText); },
     (code, message) => {
@@ -176,6 +208,7 @@ export function useAssistant() {
     send: handleSend,
     onConfirm, onCancel,
     listening, partial, voiceTick, startListening, stopListening,
+    seeImage, sendImage,
     toggleWake, reloadCfg,
     clearChat: () => { stopSpeaking(); setMessages([]); }
   };

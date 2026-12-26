@@ -48,7 +48,10 @@ const ICONS = {
   'arrow-forward-circle': 'ArrowRightCircle',
   checkmark: 'Check',
   'checkmark-circle': 'CheckCircle',
-  'keyboard-outline': 'Type'
+  'keyboard-outline': 'Type',
+  camera: 'Camera',
+  image: 'Image',
+  eye: 'Eye'
 };
 
 /** Unified icon helper (SVG-based). `set` is ignored, kept for compatibility. */

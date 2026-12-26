@@ -1,4 +1,4 @@
-import { BROKER_URL, getSecret } from '../config';
+import { BROKER_URL, VISION_URL, getSecret } from '../config';
 import { jarvisSystemPrompt } from './prompt';
 import { getMemories } from '../store/memory';
 
@@ -25,6 +25,25 @@ export async function askJarvis(userText, { userName, assistantName, history = [
     raw = await viaGemini(userText, system, history, key);
   }
   return parse(raw);
+}
+
+/**
+ * Vision: send a photo (base64) + optional question. Returns { say, actions }.
+ */
+export async function askJarvisVision(imageBase64, mimeType, userText, { userName, assistantName } = {}) {
+  const memories = await getMemories();
+  const now = new Date().toString();
+  const system = jarvisSystemPrompt(userName, assistantName, memories) +
+    `\n\nThe user just sent a photo. Look at it carefully and answer. If they asked something, answer about the image. You may still return actions (e.g. remember, web_search).\n\nCurrent date/time: ${now}`;
+  if (!VISION_URL) return { say: 'Vision needs the broker to be set up first.', actions: [] };
+  const res = await fetch(VISION_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: userText || '', system, image: imageBase64, mimeType: mimeType || 'image/jpeg' })
+  });
+  if (!res.ok) throw new Error('Vision error ' + res.status);
+  const data = await res.json();
+  return parse(data.reply || data.text || JSON.stringify(data));
 }
 
 /** Recommended for production: your own server holds the AI key. */
