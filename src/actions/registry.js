@@ -5,6 +5,7 @@ import * as sms from './sms';
 import * as money from './money';
 import * as calendar from './calendar';
 import * as openApp from './openApp';
+import * as brightness from './brightness';
 import { addMemory } from '../store/memory';
 
 let notifee = null, TriggerType = null, AndroidImportance = null;
@@ -143,7 +144,8 @@ const REGISTRY = {
   email: { mod: email, confirm: true },
   whatsapp: { mod: whatsapp, confirm: true },
   alarm: { mod: alarm, confirm: true },
-  timer: { mod: timer, confirm: true }
+  timer: { mod: timer, confirm: true },
+  brightness: { mod: brightness, confirm: false }
 };
 
 export function isKnown(type) { return !!REGISTRY[type]; }

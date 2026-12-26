@@ -42,6 +42,7 @@ Action params by type:
 - email:       { "to": "<email, optional>", "subject": "<optional>", "body": "<the email text>" }
 - open_app:    { "app": "<app name, e.g. whatsapp, youtube, settings>", "install": <true ONLY if the user explicitly wants to download/install it from the Play Store, else omit> }
 - reminder:    { "text": "<what to remind about>", "when": "<ISO 8601 future date-time>" }  (fires a phone notification at that time)
+- brightness:  { "level": <0-100> }  OR  { "mode": "max" | "min" | "off" | "brighter" | "dimmer" | "auto" | "manual" }  (screen brightness; "off"/"min" = lowest, "auto" = auto-brightness on)
 - remember:    { "fact": "<a concise fact worth remembering about the user>" }
 - none:        {}  (plain chat, answers, writing, ideas, translations)
 

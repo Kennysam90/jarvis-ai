@@ -80,6 +80,7 @@ module.exports = {
         }
       ],
       'expo-secure-store',
+      'expo-brightness',
       [
         'expo-speech-recognition',
         {
