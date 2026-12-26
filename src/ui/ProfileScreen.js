@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar, Icon, GlassCard } from './components';
 import { C, R } from './theme';
 
-export default function ProfileScreen({ assistant, onOpenSettings, onOpenMemory }) {
+export default function ProfileScreen({ assistant, onOpenSettings, onOpenMemory, onOpenNotifications }) {
   const A = assistant;
 
   const Row = ({ icon, color, title, sub, onPress, right }) => (
@@ -35,6 +35,8 @@ export default function ProfileScreen({ assistant, onOpenSettings, onOpenMemory 
         <Text style={styles.section}>Assistant</Text>
         <GlassCard style={styles.group}>
           <Row icon="sparkles" color={C.violet} title="Memory" sub="What the assistant remembers" onPress={onOpenMemory} />
+          <View style={styles.divider} />
+          <Row icon="information-circle" color={C.cyan} title="Phone notifications" sub="Let Jarvis read what you missed" onPress={onOpenNotifications} />
           <View style={styles.divider} />
           <Row icon="radio" color={C.green} title="Wake word" sub={A.wakeOn ? 'Listening for your name' : 'Tap to turn on'} onPress={A.toggleWake}
             right={<View style={[styles.toggle, A.wakeOn && styles.toggleOn]}><View style={[styles.knob, A.wakeOn && styles.knobOn]} /></View>} />

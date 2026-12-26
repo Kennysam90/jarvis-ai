@@ -14,7 +14,7 @@ module.exports = {
     slug: 'jarvis-ai',
     owner: 'kenny508',
     scheme: 'jarvis',
-    version: '0.2.0',
+    version: '0.3.0',
     orientation: 'portrait',
     userInterfaceStyle: 'dark',
     icon: './assets/icon.png',
@@ -30,7 +30,7 @@ module.exports = {
     },
     android: {
       package: 'com.kenny.jarvisai',
-      versionCode: 3,
+      versionCode: 4,
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
         backgroundColor: '#05010F'
@@ -53,6 +53,7 @@ module.exports = {
     },
     plugins: [
       './plugins/withNotifeeMicFgs',
+      './plugins/withAllowBackupFix',
       'expo-asset',
       [
         'expo-splash-screen',

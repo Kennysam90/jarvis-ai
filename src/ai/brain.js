@@ -6,10 +6,12 @@ import { getMemories } from '../store/memory';
  * Ask Jarvis what to do. Returns { say, action } parsed from the model's JSON.
  * Falls back to a plain-chat reply if JSON can't be parsed.
  */
-export async function askJarvis(userText, { userName, assistantName, history = [] } = {}) {
+export async function askJarvis(userText, { userName, assistantName, history = [], context = '' } = {}) {
   const now = new Date().toString();
   const memories = await getMemories();
-  const system = jarvisSystemPrompt(userName, assistantName, memories) + `\n\nCurrent date/time: ${now}`;
+  const system = jarvisSystemPrompt(userName, assistantName, memories) +
+    (context ? `\n\n${context}` : '') +
+    `\n\nCurrent date/time: ${now}`;
 
   let raw;
   if (BROKER_URL) {

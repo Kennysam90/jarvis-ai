@@ -1,3 +1,4 @@
+import './src/notifications/headless';
 import React, { useEffect, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { StatusBar } from 'expo-status-bar';

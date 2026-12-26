@@ -2,6 +2,7 @@ import { useState, useRef, useCallback, useEffect } from 'react';
 import { AppState, Alert } from 'react-native';
 import { askJarvis, askJarvisVision } from '../ai/brain';
 import { captureImage } from '../vision/pickImage';
+import { getNotifications } from '../store/notifStore';
 import { previewAction, runAction } from '../actions/registry';
 import { getSecret } from '../config';
 import { getPrefs, setPrefs } from '../store/prefs';
@@ -109,7 +110,19 @@ export function useAssistant() {
       const uName = await getSecret('userName');
       let hist = [];
       setMessages((m) => { hist = m.slice(-6); return m; });
-      const { say, actions } = await askJarvis(q, { userName: uName, assistantName: cfg.current.assistantName, history: hist });
+      let context = '';
+      if (/notif|notificat|miss|alert|any (new )?message|what.*(happen|new)/i.test(q)) {
+        try {
+          const ns = await getNotifications();
+          if (ns.length) {
+            context = 'The user\u2019s recent phone notifications (newest first) \u2014 use these to answer:\n' +
+              ns.slice(0, 15).map((n) => `- [${n.app || 'App'}] ${n.title}${n.text ? ': ' + n.text : ''}`).join('\n');
+          } else {
+            context = 'The user has no saved notifications (either none arrived or notification access is off).';
+          }
+        } catch {}
+      }
+      const { say, actions } = await askJarvis(q, { userName: uName, assistantName: cfg.current.assistantName, history: hist, context });
       push('assistant', say);
       speak(say);
       queue.current = Array.isArray(actions) ? actions.slice() : [];

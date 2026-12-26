@@ -7,6 +7,7 @@ import HomeScreen from './HomeScreen';
 import ChatScreen from './ChatScreen';
 import VoiceScreen from './VoiceScreen';
 import MemoryScreen from './MemoryScreen';
+import NotificationsScreen from './NotificationsScreen';
 import ProfileScreen from './ProfileScreen';
 import ConfirmSheet from './ConfirmSheet';
 import SettingsModal from './SettingsModal';
@@ -39,8 +40,11 @@ export default function RootApp() {
         {tab === 'memory' && (
           <MemoryScreen onBack={() => setTab('home')} />
         )}
+        {tab === 'notifs' && (
+          <NotificationsScreen onBack={() => setTab('profile')} />
+        )}
         {tab === 'profile' && (
-          <ProfileScreen assistant={A} onOpenSettings={() => setShowSettings(true)} onOpenMemory={() => setTab('memory')} />
+          <ProfileScreen assistant={A} onOpenSettings={() => setShowSettings(true)} onOpenMemory={() => setTab('memory')} onOpenNotifications={() => setTab('notifs')} />
         )}
       </View>
 
