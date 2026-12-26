@@ -24,16 +24,18 @@ export function useAssistant() {
   const [voiceTick, setVoiceTick] = useState(0);
 
   const pending = useRef(null);
+  const queue = useRef([]);
   const cfg = useRef({ wakeWord: 'jarvis', wakeEnabled: false, assistantName: 'Jarvis' });
 
   const push = (role, text) => setMessages((m) => [...m, { role, text, t: Date.now() }]);
 
   const beginWake = useCallback(async () => {
     const c = cfg.current;
-    if (!c.wakeEnabled || !wakeAvailable()) { setWakeOn(false); return; }
+    if (!c.wakeEnabled || !wakeAvailable()) { setWakeOn(false); return false; }
     const trigger = c.wakeWord || c.assistantName || 'jarvis';
     const ok = await startWake(trigger, onWakeDetected);
     setWakeOn(ok);
+    return ok;
   }, []);
 
   const startTalk = useCallback(async () => {
@@ -49,9 +51,9 @@ export function useAssistant() {
     startTalk();
   }, [startTalk]);
 
-  // Always-on wake word is disabled for now (the free continuous recognizer
-  // flickers on/off and beeps). Voice is tap-to-talk instead.
-  const resumeWake = useCallback(() => {}, []);
+  const resumeWake = useCallback(() => {
+    if (cfg.current.wakeEnabled) setTimeout(beginWake, 700);
+  }, [beginWake]);
 
   const reloadCfg = useCallback(async () => {
     const p = await getPrefs();
@@ -67,8 +69,34 @@ export function useAssistant() {
       await reloadCfg();
       warmUpTts();
       setReady(true);
+      beginWake();
     })();
-    return () => { stopWake(); };
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') {
+        if (consumePendingWake()) startTalk();
+        else resumeWake();
+      }
+    });
+    return () => { stopWake(); sub.remove(); };
+  }, []);
+
+  // Run the queued actions one by one. Stops to ask for confirmation when an
+  // action needs it (money, calls, etc.) and resumes from onConfirm/onCancel.
+  const runQueue = useCallback(async () => {
+    while (queue.current.length) {
+      const a = queue.current.shift();
+      if (!a || !a.type || a.type === 'none') continue;
+      let prev;
+      try { prev = await previewAction(a.type, a.params || {}); } catch { continue; }
+      if (!prev.ok) { if (prev.error) push('assistant', prev.error); continue; }
+      if (prev.needsConfirm) {
+        pending.current = { type: a.type, payload: prev.payload };
+        setConfirm({ preview: prev, assistantName: cfg.current.assistantName });
+        return; // wait for the user; onConfirm/onCancel calls runQueue again
+      }
+      const r = await runAction(a.type, prev.payload);
+      if (r && !r.ok && r.error) push('assistant', r.error);
+    }
   }, []);
 
   const handleSend = useCallback(async (text) => {
@@ -80,33 +108,29 @@ export function useAssistant() {
       const uName = await getSecret('userName');
       let hist = [];
       setMessages((m) => { hist = m.slice(-6); return m; });
-      const { say, action } = await askJarvis(q, { userName: uName, assistantName: cfg.current.assistantName, history: hist });
+      const { say, actions } = await askJarvis(q, { userName: uName, assistantName: cfg.current.assistantName, history: hist });
       push('assistant', say);
       speak(say);
-      if (action && action.type && action.type !== 'none') {
-        const prev = await previewAction(action.type, action.params || {});
-        if (!prev.ok) { if (prev.error) { push('assistant', prev.error); } }
-        else if (prev.needsConfirm) { pending.current = { type: action.type, payload: prev.payload }; setConfirm({ preview: prev, assistantName: cfg.current.assistantName }); }
-        else { await runAction(action.type, prev.payload); }
-      }
+      queue.current = Array.isArray(actions) ? actions.slice() : [];
+      await runQueue();
     } catch (e) {
       push('assistant', 'Something went wrong: ' + (e.message || 'unknown error'));
     } finally {
       setBusy(false);
       resumeWake();
     }
-  }, [busy, resumeWake]);
+  }, [busy, resumeWake, runQueue]);
 
   const onConfirm = useCallback(async () => {
-    const p = pending.current; setConfirm(null);
-    if (!p) return;
-    const r = await runAction(p.type, p.payload);
-    if (!r.ok && r.error) { push('assistant', r.error); speak(r.error); }
-    else push('assistant', 'Done.');
-    pending.current = null;
-  }, []);
+    const p = pending.current; setConfirm(null); pending.current = null;
+    if (p) {
+      const r = await runAction(p.type, p.payload);
+      if (r && !r.ok && r.error) { push('assistant', r.error); speak(r.error); }
+    }
+    runQueue(); // continue any remaining steps
+  }, [runQueue]);
 
-  const onCancel = useCallback(() => { setConfirm(null); pending.current = null; push('assistant', 'Okay, cancelled.'); }, []);
+  const onCancel = useCallback(() => { setConfirm(null); pending.current = null; push('assistant', 'Okay, cancelled.'); runQueue(); }, [runQueue]);
 
   const { listening, partial, start, stop } = useSpeech(
     (finalText) => { setVoiceTick((t) => t + 1); handleSend(finalText); },
@@ -125,11 +149,25 @@ export function useAssistant() {
   const stopListening = useCallback(() => { stop(); resumeWake(); }, [stop, resumeWake]);
 
   async function toggleWake() {
-    Alert.alert(
-      'Hands-free wake word',
-      'Always-listening is turned off for now to keep things smooth and save battery. Tap the mic button any time to talk to ' + (cfg.current.assistantName || 'your assistant') + '.',
-      [{ text: 'Got it' }]
-    );
+    const next = !cfg.current.wakeEnabled;
+    if (next && !wakeAvailable()) {
+      Alert.alert('Voice not available', 'Your phone\u2019s speech recognition isn\u2019t available. Make sure a voice service (e.g. the Google app) is installed and enabled.');
+      return;
+    }
+    cfg.current.wakeEnabled = next;
+    await setPrefs({ wakeEnabled: next });
+    if (next) {
+      const ok = await beginWake();
+      Alert.alert(
+        ok ? `${cfg.current.assistantName} is now listening` : 'Couldn\u2019t start listening',
+        ok
+          ? `Say "${cfg.current.wakeWord || cfg.current.assistantName}" any time and it will answer. (Uses a little more battery.)`
+          : 'Your phone blocked background listening. You can still tap the mic to talk.'
+      );
+    } else {
+      await stopWake();
+      setWakeOn(false);
+    }
   }
 
   return {

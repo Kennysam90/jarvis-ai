@@ -7,6 +7,12 @@ import * as calendar from './calendar';
 import * as openApp from './openApp';
 import { addMemory } from '../store/memory';
 
+let notifee = null, TriggerType = null, AndroidImportance = null;
+try {
+  const n = require('@notifee/react-native');
+  notifee = n.default; TriggerType = n.TriggerType; AndroidImportance = n.AndroidImportance;
+} catch (e) {}
+
 const pad = (n) => String(n).padStart(2, '0');
 function fmtDur(secs) {
   const m = Math.floor(secs / 60), s = secs % 60;
@@ -17,6 +23,38 @@ async function open(url) { try { await Linking.openURL(url); return true; } catc
 const remember = {
   async preview(p) { const fact = p && p.fact ? String(p.fact) : ''; return { ok: !!fact, title: 'Remember', detail: fact, payload: { fact } }; },
   async run(p) { if (p && p.fact) await addMemory(p.fact); return { ok: true }; }
+};
+
+const reminder = {
+  async preview(p) {
+    const text = String((p && p.text) || '').trim();
+    const ts = p && p.when ? Date.parse(p.when) : NaN;
+    const ok = !!text && !isNaN(ts) && ts > Date.now() + 2000;
+    return {
+      ok,
+      title: 'Reminder',
+      detail: ok ? `${text}\n\u23F0 ${new Date(ts).toLocaleString()}` : 'I need what to remind you about and a future time.',
+      payload: { text, ts }
+    };
+  },
+  async run(p) {
+    if (!notifee || !TriggerType) return { ok: false, error: 'Reminders aren\u2019t available on this device.' };
+    try {
+      await notifee.requestPermission();
+      await notifee.createChannel({ id: 'reminders', name: 'Reminders', importance: AndroidImportance ? AndroidImportance.HIGH : 4 });
+      await notifee.createTriggerNotification(
+        {
+          title: 'Reminder',
+          body: p.text,
+          android: { channelId: 'reminders', smallIcon: 'ic_launcher', pressAction: { id: 'default', launchActivity: 'default' } }
+        },
+        { type: TriggerType.TIMESTAMP, timestamp: p.ts, alarmManager: { allowWhileIdle: true } }
+      );
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: 'I couldn\u2019t set that reminder.' };
+    }
+  }
 };
 
 const webSearch = {
@@ -98,6 +136,7 @@ const REGISTRY = {
   appointment: { mod: calendar, confirm: true },
   open_app: { mod: openApp, confirm: false },
   remember: { mod: remember, confirm: false },
+  reminder: { mod: reminder, confirm: false },
   web_search: { mod: webSearch, confirm: false },
   youtube: { mod: youtube, confirm: false },
   navigate: { mod: navigate, confirm: false },

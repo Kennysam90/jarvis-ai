@@ -42,12 +42,24 @@ let channelReady = false;
 let pendingWake = false;
 let assistantLabel = 'Jarvis';
 
-const SR_OPTS = {
-  lang: 'en-US',
-  interimResults: true,
-  continuous: true,
-  addsPunctuation: false
-};
+// Built fresh on each start so we can prefer the on-device recognizer (no beep,
+// no network, far smoother for always-listening) when the phone supports it.
+function buildOpts() {
+  let onDevice = false;
+  try { onDevice = !!(SR && SR.supportsOnDeviceRecognition && SR.supportsOnDeviceRecognition()); } catch (e) {}
+  return {
+    lang: 'en-US',
+    interimResults: true,
+    continuous: true,
+    addsPunctuation: false,
+    requiresOnDeviceRecognition: onDevice,
+    androidIntentOptions: {
+      EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS: 1000,
+      EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS: 8000,
+      EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS: 8000
+    }
+  };
+}
 
 export function wakeAvailable() { return !!SR; }
 export function consumePendingWake() { const v = pendingWake; pendingWake = false; return v; }
@@ -118,7 +130,7 @@ function onResult(e) {
 
 function restart() {
   if (!running || !SR) return;
-  try { SR.start(SR_OPTS); } catch (e) {}
+  try { SR.start(buildOpts()); } catch (e) {}
 }
 
 /**
@@ -137,7 +149,7 @@ export async function startWake(wakeWord, onWake) {
     subs.push(SR.addListener('result', onResult));
     subs.push(SR.addListener('end', () => { if (running) setTimeout(restart, 900); }));
     subs.push(SR.addListener('error', () => { if (running) setTimeout(restart, 1400); }));
-    SR.start(SR_OPTS);
+    SR.start(buildOpts());
     await startForeground();
     return true;
   } catch (e) {

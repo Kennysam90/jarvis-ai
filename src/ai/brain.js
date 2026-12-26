@@ -76,10 +76,13 @@ function parse(raw) {
   const cleaned = text.replace(/^```(json)?/i, '').replace(/```$/, '').trim();
   try {
     const obj = JSON.parse(cleaned);
-    const action = obj.action && obj.action.type ? obj.action : { type: 'none', params: {} };
-    return { say: obj.say || 'Okay.', action };
+    // Support BOTH a single "action" and a multi-step "actions" array.
+    let actions = [];
+    if (Array.isArray(obj.actions)) actions = obj.actions.filter((a) => a && a.type && a.type !== 'none');
+    else if (obj.action && obj.action.type && obj.action.type !== 'none') actions = [obj.action];
+    return { say: obj.say || 'Okay.', actions };
   } catch {
     // Not JSON — treat the whole thing as a spoken reply.
-    return { say: text || 'Sorry, I did not get that.', action: { type: 'none', params: {} } };
+    return { say: text || 'Sorry, I did not get that.', actions: [] };
   }
 }
