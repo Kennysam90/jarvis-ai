@@ -54,6 +54,7 @@ module.exports = {
     plugins: [
       './plugins/withNotifeeMicFgs',
       './plugins/withAllowBackupFix',
+      './plugins/withAppQueries',
       'expo-asset',
       [
         'expo-splash-screen',
