@@ -38,24 +38,49 @@ export async function askJarvisVision(imageBase64, mimeType, userText, { userNam
   const system = jarvisSystemPrompt(userName, assistantName, memories) +
     `\n\nThe user just sent a photo. Look at it carefully and answer. If they asked something, answer about the image. You may still return actions (e.g. remember, web_search).\n\nCurrent date/time: ${now}`;
   if (!VISION_URL) return { say: 'Vision needs the broker to be set up first.', actions: [] };
-  const res = await fetch(VISION_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text: userText || '', system, image: imageBase64, mimeType: mimeType || 'image/jpeg' })
-  });
-  if (!res.ok) throw new Error('Vision error ' + res.status);
+  let res;
+  try {
+    res = await fetchWithTimeout(VISION_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: userText || '', system, image: imageBase64, mimeType: mimeType || 'image/jpeg' })
+    }, 45000);
+  } catch (e) {
+    throw new Error(e && e.name === 'AbortError'
+      ? 'Looking at that image took too long. Please try again.'
+      : 'I couldn\u2019t reach the assistant. Please check your internet and try again.');
+  }
+  if (!res.ok) throw new Error('The assistant is busy right now. Please try again.');
   const data = await res.json();
   return parse(data.reply || data.text || JSON.stringify(data));
 }
 
+/** fetch with an abort timeout so the app never "loads" forever. */
+async function fetchWithTimeout(url, opts, ms = 35000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { ...opts, signal: ctrl.signal });
+  } finally {
+    clearTimeout(t);
+  }
+}
+
 /** Recommended for production: your own server holds the AI key. */
 async function viaBroker(userText, system, history) {
-  const res = await fetch(BROKER_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text: userText, system, history })
-  });
-  if (!res.ok) throw new Error('Broker error ' + res.status);
+  let res;
+  try {
+    res = await fetchWithTimeout(BROKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: userText, system, history })
+    }, 35000);
+  } catch (e) {
+    throw new Error(e && e.name === 'AbortError'
+      ? 'That took too long. Please try again.'
+      : 'I couldn\u2019t reach the assistant. Please check your internet and try again.');
+  }
+  if (!res.ok) throw new Error('The assistant is busy right now. Please try again.');
   const data = await res.json();
   return data.reply || data.text || JSON.stringify(data);
 }

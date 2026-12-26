@@ -130,7 +130,9 @@ export function useAssistant() {
       queue.current = Array.isArray(actions) ? actions.slice() : [];
       await runQueue();
     } catch (e) {
-      push('assistant', 'Something went wrong: ' + (e.message || 'unknown error'));
+      const msg = (e && e.message) || 'Something went wrong. Please try again.';
+      push('assistant', msg);
+      speak(msg);
     } finally {
       setBusy(false);
       resumeWake();
