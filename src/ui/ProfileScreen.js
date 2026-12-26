@@ -38,8 +38,12 @@ export default function ProfileScreen({ assistant, onOpenSettings, onOpenMemory,
           <View style={styles.divider} />
           <Row icon="information-circle" color={C.cyan} title="Phone notifications" sub="Let Jarvis read what you missed" onPress={onOpenNotifications} />
           <View style={styles.divider} />
-          <Row icon="radio" color={C.green} title="Wake word" sub={A.wakeOn ? 'Listening for your name' : 'Tap to turn on'} onPress={A.toggleWake}
-            right={<View style={[styles.toggle, A.wakeOn && styles.toggleOn]}><View style={[styles.knob, A.wakeOn && styles.knobOn]} /></View>} />
+          <Row icon="radio" color={C.green} title="Wake word"
+            sub={A.wakeDownloading ? `Downloading voice pack\u2026 ${Math.round((A.wakeProgress || 0) * 100)}%` : (A.wakeOn ? 'Listening silently \u2014 no beep' : 'Tap to turn on (silent, offline)')}
+            onPress={A.wakeDownloading ? undefined : A.toggleWake}
+            right={A.wakeDownloading
+              ? <Text style={{ color: C.green, fontSize: 13, fontWeight: '700' }}>{Math.round((A.wakeProgress || 0) * 100)}%</Text>
+              : <View style={[styles.toggle, A.wakeOn && styles.toggleOn]}><View style={[styles.knob, A.wakeOn && styles.knobOn]} /></View>} />
           <View style={styles.divider} />
           <Row icon="options" color={C.cyan} title="Settings" sub="Name, wake word, bank, keys" onPress={onOpenSettings} />
         </GlassCard>

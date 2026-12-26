@@ -8,7 +8,7 @@ import { getSecret } from '../config';
 import { getPrefs, setPrefs } from '../store/prefs';
 import { speak, stopSpeaking, warmUpTts } from '../voice/tts';
 import { useSpeech } from '../voice/stt';
-import { startWake, stopWake, wakeAvailable, consumePendingWake, setAssistantLabel } from '../wake/service';
+import { startWake, stopWake, wakeAvailable, consumePendingWake, setAssistantLabel, isModelReady, downloadModel } from '../wake/service';
 
 /**
  * Single source of truth for the assistant: conversation, sending, confirm gate,
@@ -24,6 +24,8 @@ export function useAssistant() {
   const [userName, setUserName] = useState('');
   const [ready, setReady] = useState(false);
   const [voiceTick, setVoiceTick] = useState(0);
+  const [wakeDownloading, setWakeDownloading] = useState(false);
+  const [wakeProgress, setWakeProgress] = useState(0);
 
   const pending = useRef(null);
   const queue = useRef([]);
@@ -199,6 +201,30 @@ export function useAssistant() {
       Alert.alert('Voice not available', 'Your phone\u2019s speech recognition isn\u2019t available. Make sure a voice service (e.g. the Google app) is installed and enabled.');
       return;
     }
+    if (next) {
+      // One-time offline voice-model download (only if the user opts in).
+      const ready0 = await isModelReady();
+      if (!ready0) {
+        const go = await new Promise((resolve) => {
+          Alert.alert(
+            'Enable silent wake word',
+            'This downloads a one-time offline voice pack (about 40MB) so your phone can listen silently \u2014 no beeping, works offline, free. Download now?',
+            [
+              { text: 'Not now', style: 'cancel', onPress: () => resolve(false) },
+              { text: 'Download', onPress: () => resolve(true) }
+            ]
+          );
+        });
+        if (!go) return;
+        setWakeDownloading(true); setWakeProgress(0);
+        const ok = await downloadModel((f) => setWakeProgress(Math.max(0, Math.min(1, f))));
+        setWakeDownloading(false);
+        if (!ok) {
+          Alert.alert('Download failed', 'Couldn\u2019t download the voice pack. Check your connection and try again.');
+          return;
+        }
+      }
+    }
     cfg.current.wakeEnabled = next;
     await setPrefs({ wakeEnabled: next });
     if (next) {
@@ -206,7 +232,7 @@ export function useAssistant() {
       Alert.alert(
         ok ? `${cfg.current.assistantName} is now listening` : 'Couldn\u2019t start listening',
         ok
-          ? `Say "${cfg.current.wakeWord || cfg.current.assistantName}" any time and it will answer. (Uses a little more battery.)`
+          ? `Say "${cfg.current.wakeWord || 'computer'}" any time and it will answer \u2014 silently, no beep. Tip: clear English words like "Computer" are detected most reliably. You can change the wake word in Settings.`
           : 'Your phone blocked background listening. You can still tap the mic to talk.'
       );
     } else {
@@ -217,7 +243,7 @@ export function useAssistant() {
 
   return {
     ready, messages, busy, confirm,
-    assistantName, userName, wakeOn,
+    assistantName, userName, wakeOn, wakeDownloading, wakeProgress,
     send: handleSend,
     onConfirm, onCancel,
     listening, partial, voiceTick, startListening, stopListening,

@@ -1,21 +1,22 @@
 /**
- * Always-listening wake word — powered by the phone's OWN built-in speech
- * recognizer (via expo-speech-recognition). No account, no API key, no company
- * email, completely free.
+ * Always-listening wake word — powered by an OFFLINE engine (Vosk).
  *
- * How it works: we run continuous recognition in the background and watch the
- * transcript for your assistant's name. When it hears the name, it wakes up and
- * starts listening for your command. A foreground service (notifee) keeps it
- * alive with the screen off when the OS allows it.
+ * Why offline: the phone's built-in Google recognizer plays a "beep" every time
+ * it restarts, which makes continuous listening noisy. Vosk runs fully on-device,
+ * listens continuously and SILENTLY (no beep, no internet), so it is the right
+ * tool for a background hotword. When it hears the wake word it hands off to the
+ * normal (Google) recognizer to capture the actual command.
  *
- * Trade-offs vs. a dedicated hotword engine: continuous recognition uses more
- * battery and may beep on some phones, but it needs no signup and listens for
- * YOUR chosen name, not a fixed list.
+ * The ~40MB voice model is downloaded once, only when the user turns this on
+ * (see voskModel.js), so the app stays small and no data is spent otherwise.
+ *
+ * Note: Vosk recognizes English words, so clear words ("Computer", "Assistant")
+ * detect more reliably than unusual names. The wake word is configurable.
  */
-let SR = null;
-try {
-  SR = require('expo-speech-recognition').ExpoSpeechRecognitionModule;
-} catch (e) {}
+import { isModelReady, downloadModel, modelDir } from './voskModel';
+
+let Vosk = null;
+try { Vosk = require('react-native-vosk').default; } catch (e) {}
 
 let notifee = null;
 let AndroidImportance = null;
@@ -27,14 +28,15 @@ try {
   AndroidForegroundServiceType = n.AndroidForegroundServiceType;
 } catch (e) {}
 
-// Kept for backwards compatibility with older callers (no longer a fixed list).
 export const WAKE_LABELS = {
-  jarvis: 'Jarvis', computer: 'Computer', bumblebee: 'Bumblebee', nova: 'Nova', max: 'Max'
+  computer: 'Computer', assistant: 'Assistant', jarvis: 'Jarvis', nova: 'Nova', max: 'Max'
 };
 
+let vosk = null;
 let subs = [];
 let running = false;
-let triggerWord = 'jarvis';
+let modelLoaded = false;
+let triggerWord = 'computer';
 let onWakeCb = null;
 let lastFire = 0;
 let fgRunning = false;
@@ -42,31 +44,19 @@ let channelReady = false;
 let pendingWake = false;
 let assistantLabel = 'Jarvis';
 
-// Built fresh on each start so we can prefer the on-device recognizer (no beep,
-// no network, far smoother for always-listening) when the phone supports it.
-function buildOpts() {
-  let onDevice = false;
-  try { onDevice = !!(SR && SR.supportsOnDeviceRecognition && SR.supportsOnDeviceRecognition()); } catch (e) {}
-  return {
-    lang: 'en-US',
-    interimResults: true,
-    continuous: true,
-    addsPunctuation: false,
-    requiresOnDeviceRecognition: onDevice,
-    androidIntentOptions: {
-      EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS: 1000,
-      EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS: 8000,
-      EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS: 8000
-    }
-  };
+function getVosk() {
+  if (!Vosk) return null;
+  if (!vosk) { try { vosk = new Vosk(); } catch (e) { vosk = null; } }
+  return vosk;
 }
 
-export function wakeAvailable() { return !!SR; }
+export function wakeAvailable() { return !!Vosk; }
 export function consumePendingWake() { const v = pendingWake; pendingWake = false; return v; }
 export function setAssistantLabel(name) { if (name) assistantLabel = name; }
-
-/** True when the engine is running as a background wake listener. */
 export function isWakeRunning() { return running; }
+
+// Re-exported so the UI can check / trigger the one-time model download.
+export { isModelReady, downloadModel };
 
 // ---- foreground service (notifee) ----
 if (notifee) {
@@ -113,43 +103,64 @@ async function bringToFront() {
 }
 
 // ---- wake detection ----
-function onResult(e) {
+function matches(text) {
+  if (!text || !triggerWord) return false;
+  const t = text.toLowerCase();
+  if (t.includes(triggerWord)) return true;
+  // tolerate common mishearings of unusual names
+  const aliases = WAKE_ALIASES[triggerWord];
+  if (aliases) { for (const a of aliases) if (t.includes(a)) return true; }
+  return false;
+}
+
+const WAKE_ALIASES = {
+  jarvis: ['jarvis', 'travis', 'harvest', 'service', 'jarvis'],
+  nova: ['nova', 'no up', 'novo'],
+  max: ['max', 'mex']
+};
+
+function fireWake() {
+  const now = Date.now();
+  if (now - lastFire < 3000) return;
+  lastFire = now;
+  pendingWake = true;
+  bringToFront();
+  if (typeof onWakeCb === 'function') onWakeCb();
+}
+
+function handleText(raw) {
   if (!running) return;
-  const r = e && e.results && e.results[0];
-  const t = (r && r.transcript ? String(r.transcript) : '').toLowerCase();
-  if (!t || !triggerWord) return;
-  if (t.includes(triggerWord)) {
-    const now = Date.now();
-    if (now - lastFire < 3000) return;
-    lastFire = now;
-    pendingWake = true;
-    bringToFront();
-    if (typeof onWakeCb === 'function') onWakeCb();
-  }
+  let text = raw;
+  // onResult / onPartialResult may deliver JSON or a bare string
+  try { const o = JSON.parse(raw); text = o.text || o.partial || raw; } catch {}
+  if (matches(text)) fireWake();
 }
 
-function restart() {
-  if (!running || !SR) return;
-  try { SR.start(buildOpts()); } catch (e) {}
+async function startRecognizer() {
+  const v = getVosk();
+  if (!v || !running) return;
+  try { await v.start({ grammar: undefined }); } catch (e) {}
 }
 
-/**
- * Start listening for the wake word (the assistant's name). Calls onWake() when
- * it fires. Returns true if listening started.
- */
 export async function startWake(wakeWord, onWake) {
-  if (!SR) return false;
-  triggerWord = String(wakeWord || 'jarvis').toLowerCase().trim();
+  const v = getVosk();
+  if (!v) return false;
+  triggerWord = String(wakeWord || 'computer').toLowerCase().trim();
   onWakeCb = onWake;
+  if (!(await isModelReady())) return false;
   await stopWake();
   try {
-    const perm = await SR.requestPermissionsAsync();
-    if (!perm || !perm.granted) return false;
+    if (!modelLoaded) {
+      await v.loadModel(modelDir());
+      modelLoaded = true;
+    }
     running = true;
-    subs.push(SR.addListener('result', onResult));
-    subs.push(SR.addListener('end', () => { if (running) setTimeout(restart, 900); }));
-    subs.push(SR.addListener('error', () => { if (running) setTimeout(restart, 1400); }));
-    SR.start(buildOpts());
+    subs.push(v.onResult((txt) => handleText(txt)));
+    subs.push(v.onPartialResult((txt) => handleText(txt)));
+    subs.push(v.onFinalResult(() => { if (running) setTimeout(startRecognizer, 150); }));
+    subs.push(v.onTimeout(() => { if (running) setTimeout(startRecognizer, 150); }));
+    subs.push(v.onError(() => { if (running) setTimeout(startRecognizer, 600); }));
+    await startRecognizer();
     await startForeground();
     return true;
   } catch (e) {
@@ -164,6 +175,6 @@ export async function stopWake() {
   await stopForeground();
   subs.forEach((s) => { try { s && s.remove && s.remove(); } catch {} });
   subs = [];
-  try { SR && SR.stop(); } catch {}
-  try { SR && SR.abort && SR.abort(); } catch {}
+  try { vosk && vosk.stop(); } catch {}
+  // Keep the model loaded so the next start (after a command) is instant.
 }

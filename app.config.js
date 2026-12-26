@@ -14,7 +14,7 @@ module.exports = {
     slug: 'jarvis-ai',
     owner: 'kenny508',
     scheme: 'jarvis',
-    version: '0.3.0',
+    version: '0.4.0',
     orientation: 'portrait',
     userInterfaceStyle: 'dark',
     icon: './assets/icon.png',
@@ -30,7 +30,7 @@ module.exports = {
     },
     android: {
       package: 'com.kenny.jarvisai',
-      versionCode: 4,
+      versionCode: 5,
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
         backgroundColor: '#05010F'
