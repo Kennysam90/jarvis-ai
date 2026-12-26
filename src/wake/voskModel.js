@@ -1,4 +1,3 @@
-import * as FileSystem from 'expo-file-system';
 import { unzipSync } from 'fflate';
 
 /**
@@ -7,17 +6,25 @@ import { unzipSync } from 'fflate';
  * the user turns on the silent wake word, so the app stays small and no data is
  * spent unless the feature is wanted. Unzipped in pure JS (fflate) so we don't
  * need an extra native unzip library.
+ *
+ * expo-file-system is loaded lazily (not a top-level import) so this file is safe
+ * to ship over-the-air to an older build that doesn't have that native module yet.
  */
 const MODEL_URL = 'https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip';
-const BASE = FileSystem.documentDirectory + 'vosk-en/';
-// A file that only exists once the model is fully unpacked.
-const READY_MARKER = BASE + 'conf/model.conf';
 
-export function modelDir() { return BASE; }
+function FS() {
+  try { return require('expo-file-system'); } catch { return null; }
+}
+function base() { const fs = FS(); return (fs && fs.documentDirectory ? fs.documentDirectory : '') + 'vosk-en/'; }
+function readyMarker() { return base() + 'conf/model.conf'; }
+
+export function modelDir() { return base(); }
 
 export async function isModelReady() {
+  const FileSystem = FS();
+  if (!FileSystem) return false;
   try {
-    const info = await FileSystem.getInfoAsync(READY_MARKER);
+    const info = await FileSystem.getInfoAsync(readyMarker());
     return !!(info && info.exists);
   } catch { return false; }
 }
@@ -43,7 +50,10 @@ function b64(bytes) {
  * Returns true on success.
  */
 export async function downloadModel(onProgress = () => {}) {
+  const FileSystem = FS();
+  if (!FileSystem) return false;
   if (await isModelReady()) return true;
+  const BASE = base();
   const zipPath = FileSystem.cacheDirectory + 'vosk-en.zip';
   try {
     // 1. Download (0 -> 0.75 of the bar)
@@ -96,5 +106,7 @@ export async function downloadModel(onProgress = () => {}) {
 }
 
 export async function deleteModel() {
-  try { await FileSystem.deleteAsync(BASE, { idempotent: true }); } catch {}
+  const FileSystem = FS();
+  if (!FileSystem) return;
+  try { await FileSystem.deleteAsync(base(), { idempotent: true }); } catch {}
 }

@@ -82,12 +82,20 @@ export async function run(payload) {
   }
 
   if (app) {
-    // 1) launch an exact package first (deterministic — avoids the "open with"
-    //    chooser when, e.g., both WhatsApp and WhatsApp Business are installed)
+    // 1) Launch the exact package via its real LAUNCHER intent. This is the
+    //    reliable way to open another app on Android (Linking can't handle
+    //    intent:// URLs). Deterministic: no "open with" chooser.
     for (const pkg of app.pkgs || []) {
-      if (await tryOpen(`intent://#Intent;package=${pkg};end`)) return { ok: true };
+      try {
+        await IntentLauncher.startActivityAsync('android.intent.action.MAIN', {
+          category: 'android.intent.category.LAUNCHER',
+          packageName: pkg,
+          flags: 0x10000000 // FLAG_ACTIVITY_NEW_TASK
+        });
+        return { ok: true };
+      } catch (e) { /* not this package — try the next */ }
     }
-    // 2) fall back to the deep-link scheme
+    // 2) Fall back to the deep-link scheme (valid forms open the app too)
     if (app.scheme && (await tryOpen(app.scheme))) return { ok: true };
     // Not installed — tell the user, do NOT open the Store.
     const nice = key[0].toUpperCase() + key.slice(1);
